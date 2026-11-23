@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Desk: Brown's Endowment</title>
+    <script src="https://unpkg.com/scrollama"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" type="text/css" />
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+  </head>
+  <body>
+    <div id="scroll-progress"></div>
+
+    <!-- opening screen: title block, then the dollar-bill wave across the page -->
+    <header id="heading">
+      <div class="heading-text">
+        <a href="https://www.browndailyherald.com" target="_blank">
+          <img src="assets/logo-white.png" id="herald-logo" alt="The Brown Daily Herald" />
+        </a>
+        <h1>Data Desk Title: data desk title data desk title data desk title data desk title</h1>
+        <h4>Data Desk Title: data desk title data desk title data desk title data desk title</h4>
+        <div id="byline">
+          <p>
+            <span class="role">Reporting by</span>
+            <span class="author"><a href="https://www.browndailyherald.com" target="_blank">Reporter Name</a></span>
+            <span class="author"><a href="https://www.browndailyherald.com" target="_blank">Reporter Name</a></span>
+          </p>
+          <p>
+            <span class="role">Data analysis by</span>
+            <span class="author"><a href="https://www.browndailyherald.com" target="_blank">Analyst Name</a></span>
+            <span class="author"><a href="https://www.browndailyherald.com" target="_blank">Analyst Name</a></span>
+            <span class="author"><a href="https://www.browndailyherald.com" target="_blank">Analyst Name</a></span>
+          </p>
+        </div>
+      </div>
+
+      <canvas id="bill-wave" aria-hidden="true"></canvas>
+
+      <a class="scroll-cue" href="#story">scroll to read more <span aria-hidden="true">&darr;</span></a>
+    </header>
+
+    <!-- the bills fall into a column that snakes down behind the text cards -->
+    <main id="story">
+      <div class="snake-track" aria-hidden="true">
+        <canvas id="bill-snake"></canvas>
+      </div>
+
+      <section class="step" data-credit="Data via Brown University financial reports">
+        <p>
+          Placeholder text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Brown's endowment
+          stood at <strong>$X.X billion</strong> at the close of fiscal year 2026.
+        </p>
+      </section>
+
+      <section class="step">
+        <p>
+          Placeholder text. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
+          minim veniam, quis nostrud exercitation ullamco laboris.
+        </p>
+      </section>
+
+      <section class="step">
+        <h3>Section heading</h3>
+        <p>
+          Placeholder text. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
+          fugiat nulla pariatur.
+        </p>
+      </section>
+
+      <section class="step">
+        <p>
+          Placeholder text. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
+          deserunt mollit anim id est laborum.
+        </p>
+      </section>
+
+      <section class="step">
+        <p>
+          Placeholder text. Curabitur pretium tincidunt lacus. Nulla gravida orci a odio, et tempus feugiat.
+        </p>
+      </section>
+    </main>
+
+    <div id="current-credit"></div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

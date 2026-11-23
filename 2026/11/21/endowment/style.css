@@ -1,0 +1,288 @@
+:root {
+  /* palette pulled from the mockup: walnut background, sepia bills, cream type */
+  --bg: #3e3430;
+  --bg-deep: #2f2724;
+  --ink: #f2ece4;
+  --ink-soft: #c9bcae;
+  --sepia: #d8c9b4;
+  --sepia-dark: #6e5d4f;
+  --card: #ffffff;
+  --card-ink: #2b2320;
+  --pill: #e9e1d6;
+  --accent: #d8c9b4;
+  --gutter: 2rem;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* ---------- header ---------- */
+
+#heading {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-top: 2.5rem;
+}
+
+.heading-text {
+  width: min(960px, calc(100% - 2 * var(--gutter)));
+  margin: 0 auto;
+}
+
+#herald-logo {
+  display: block;
+  width: 190px;
+  margin-bottom: 1.75rem;
+}
+
+#heading h1 {
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  line-height: 1.2;
+  max-width: 24ch;
+  margin: 0 0 0.6rem;
+}
+
+h4 {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 0 0 1.5rem;
+  max-width: 60ch;
+}
+
+#byline {
+  font-size: 0.75rem;
+}
+
+#byline p {
+  margin: 0 0 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#byline .role {
+  font-weight: 600;
+  margin-right: 0.4rem;
+}
+
+#byline .author {
+  background-color: var(--pill);
+  color: var(--card-ink);
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.3rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#byline .author a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* wave of sliced bills fills the rest of the first screen */
+#bill-wave {
+  display: block;
+  width: 100%;
+  /* basis 0 so the canvas's own pixel size never feeds back into the layout */
+  flex: 1 1 0;
+  height: 0;
+  min-height: 260px;
+  margin-top: 1rem;
+}
+
+.scroll-cue {
+  align-self: flex-end;
+  margin: 0 var(--gutter) 2rem;
+  color: var(--ink);
+  font-style: italic;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.scroll-cue span {
+  display: inline-block;
+  margin-left: 0.25rem;
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* ---------- story ---------- */
+
+/* the snake canvas sticks to the viewport while the story scrolls past;
+   script.js draws only the part of the column that's on screen */
+#story {
+  position: relative;
+  padding: 20vh 0 40vh;
+}
+
+.snake-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#bill-snake {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+}
+
+/* white text cards step down the page, alternating sides like the mockup */
+.step {
+  position: relative;
+  z-index: 1;
+  width: min(440px, calc(100% - 2 * var(--gutter)));
+  margin: 0 auto 70vh;
+  padding: 1.75rem 2rem;
+  background: var(--card);
+  color: var(--card-ink);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transform: translateY(12px);
+  transition: transform 0.5s ease;
+}
+
+/* the card stays opaque over the bills; only its text fades in */
+.step > * {
+  opacity: 0.35;
+  transition: opacity 0.5s ease;
+}
+
+.step.is-active > * {
+  opacity: 1;
+}
+
+.step:nth-of-type(odd) {
+  transform: translate(12%, 12px);
+}
+
+.step:nth-of-type(even) {
+  transform: translate(-12%, 12px);
+}
+
+.step:nth-of-type(odd).is-active {
+  transform: translate(12%, 0);
+}
+
+.step:nth-of-type(even).is-active {
+  transform: translate(-12%, 0);
+}
+
+.step:last-of-type {
+  margin-bottom: 0;
+}
+
+.step h3 {
+  font-weight: 700;
+  font-size: 1.3rem;
+  margin: 0 0 0.6rem;
+}
+
+.step p {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.step a {
+  color: var(--sepia-dark);
+}
+
+/* ---------- chrome ---------- */
+
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 0%;
+  background-color: var(--sepia);
+  z-index: 1000;
+  transition: width 0.1s ease;
+}
+
+#current-credit {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  background-color: var(--pill);
+  color: var(--card-ink);
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  z-index: 1000;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+#current-credit:empty {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-cue span {
+    animation: none;
+  }
+
+  .step,
+  .step > * {
+    transition: none;
+  }
+}
+
+/* mobile formatting */
+@media (max-width: 600px) {
+  :root {
+    --gutter: 1rem;
+  }
+
+  #herald-logo {
+    width: 150px;
+  }
+
+  .step,
+  .step:nth-of-type(odd),
+  .step:nth-of-type(even),
+  .step:nth-of-type(odd).is-active,
+  .step:nth-of-type(even).is-active {
+    transform: none;
+    padding: 1.25rem 1.25rem;
+  }
+}
