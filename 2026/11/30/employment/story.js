@@ -36,7 +36,7 @@
   const roadCenter = 978 / 1920;
   let width, height, inset, lower, introLength, finish, spinner, computerBox;
   const blocks = [...document.querySelectorAll('.charts, .passage')];
-  let activeAsset = '', scheduled = false;
+  let activeArt = null, scheduled = false;
 
   function measure() {
     width = document.documentElement.clientWidth;
@@ -66,7 +66,7 @@
   function landscape(day, travel) {
     const dusk = interval(day, .47, .96);
     world.style.setProperty('--dusk', dusk);
-    byId('sky').style.setProperty('--twilight', (dusk * 100) + '%');
+    world.style.setProperty('--twilight', (dusk * 100) + '%');
     byId('sun').style.left = mix(18, roadCenter * 100, day) + '%';
     byId('sun').style.top = mix(23, 48, day) - 9 * Math.sin(Math.PI * day) + '%';
     const drift = preference.matches ? Math.round(day * 5) / 5 : day;
@@ -89,10 +89,11 @@
   }
   function showOpening(y) {
     const p = clamp(y / introLength), quiet = preference.matches;
-    desk.style.opacity = '1';
+    desk.style.visibility = p < .43 ? 'visible' : 'hidden';
     stage.style.opacity = quiet ? Number(p >= .46) : interval(p, .065, .14);
     interior.style.opacity = 0;
     building.style.visibility = 'hidden';
+    world.hidden = false;
     world.style.transform = 'none';
     gates.style.visibility = p < .96 ? 'visible' : 'hidden';
     let opening = interval(p, .42,.63), through = interval(p,.70,.96);
@@ -109,17 +110,25 @@
       computer.style.transform = 'translate(' + (cx-spinner.x) + 'px,' + (cy-spinner.y) + 'px) scale(' + scale + ')';
       stage.style.clipPath = p >= .42 ? 'none' : 'inset(' + [cy-size,width-cx-size,height-cy-size,cx-size].map(v => Math.max(0,v)+'px').join(' ') + ')';
     }
-    if (p >= .43) desk.style.opacity = '0';
-    const gateFit = Math.min(width/1920,height/1080);
-    const gateCenter = (width - 1920 * gateFit) / 2 + 978 * gateFit;
-    const gateEye = (height - 1080 * gateFit) / 2 + 690 * gateFit;
-    gates.style.transformOrigin = gateCenter + 'px ' + gateEye + 'px';
+    const gateFit = Math.min(width/1920, height/1080);
+    const gateWidth = 1920 * gateFit;
+    // Match the 544-unit opening between the hinges to the two edges of the
+    // illustrated road at that depth. Both road edges are quadratic Béziers.
+    const roadSpan = 544 * gateFit * 1920 / width;
+    const t = (roadSpan - 4) / (505 + Math.sqrt(505 ** 2 + 137 * (roadSpan - 4)));
+    const roadY = mix(mix(681.56, 893, t), mix(893, 1082, t), t);
+    const roadX = mix(mix(978, 989.5, t), mix(989.5, 984.5, t), t);
+    const x = roadX / 1920 * width - 984 * gateFit;
+    const yOffset = roadY / 1080 * height - 1003 * gateFit;
     const passScale = 1 + Math.max(width, height) / (150 * gateFit);
-    gates.style.transform = 'scale(' + (quiet ? 1 : passScale ** through) + ')';
-    const westHinge = (width-1920*gateFit)/2+710*gateFit;
-    const eastHinge = (width-1920*gateFit)/2+1256*gateFit;
-    for (const [id,hinge,sign] of [['west',westHinge,1],['east',eastHinge,-1]]) {
-      byId(id).style.transformOrigin = hinge+'px 65%';
+    Object.assign(gates.style, {
+      width: gateWidth + 'px', height: (1080 * gateFit) + 'px',
+      left: x + 'px', top: yOffset + 'px',
+      transformOrigin: (984 * gateFit) + 'px ' + (690 * gateFit) + 'px',
+      transform: 'scale(' + (quiet ? 1 : passScale ** through) + ')'
+    });
+    for (const [id, hinge, sign] of [['west',710,1],['east',1256,-1]]) {
+      byId(id).style.transformOrigin = (hinge * gateFit) + 'px 65%';
       byId(id).style.transform = 'perspective(1200px) rotateY('+sign*opening*86+'deg)';
     }
     jeep.style.opacity = quiet ? Number(p >= .72) : interval(p,.58,.70);
@@ -128,16 +137,38 @@
     landscape(0, quiet ? 0 : through);
   }
 
-  function setArt(stop) {
-    if (activeAsset === stop.id) return;
-    activeAsset = stop.id;
-    building.src = asset(stop.id); room.src = asset(stop.id+'-room');
-    const following = stops[stops.indexOf(stop)+1];
-    if (following) [following.id, following.id+'-room'].forEach(name => { new Image().src = asset(name); });
+  // Keep each decoded image pair together. Reusing img.src can paint the
+  // previous room (or a magnified, empty doorway) while the new SVG loads.
+  function prepareArt(stop) {
+    if (stop.art) return;
+    const exterior = new Image(), inside = new Image();
+    exterior.alt = inside.alt = '';
+    exterior.src = asset(stop.id);
+    inside.src = asset(stop.id + '-room');
+    stop.art = {exterior, inside, ready: false};
+    stop.section.classList.add('awaiting-art');
+    Promise.all([exterior.decode(), inside.decode()]).then(() => {
+      stop.art.ready = true;
+      stop.section.classList.remove('awaiting-art');
+      requestPaint();
+    }).catch(() => {
+      // The reporting remains readable against its fallback surface.
+    });
   }
 
   function showRoom(stop, entrance, approach) {
-    setArt(stop);
+    prepareArt(stop);
+    if (!stop.art.ready) {
+      building.style.visibility = interior.style.visibility = 'hidden';
+      world.hidden = false;
+      world.style.transform = 'none';
+      return;
+    }
+    if (activeArt !== stop.art) {
+      activeArt = stop.art;
+      building.replaceChildren(activeArt.exterior);
+      room.replaceChildren(activeArt.inside);
+    }
     const quiet = preference.matches;
     const depth = quiet ? (approach < .45 || approach > 1.6 ? 0 : 1) : approach;
     const aspect = {bank:752/712, school:714/508, university:992/534, hospital:704/554, tech:548/792}[stop.id];
@@ -151,6 +182,7 @@
 
     if (!depth) {
       interior.style.visibility = 'hidden';
+      world.hidden = false;
       world.style.transform = 'none';
       return;
     }
@@ -163,7 +195,9 @@
     const magnify = (1.04 * Math.max(width / (aw*bw), height / (ah*bh))) ** zoom;
     const cx = mix(wx, width/2, zoom), cy = mix(wy, height/2, zoom);
     const pw = aw * bw * magnify, ph = ah * bh * magnify;
-    world.style.transform = 'translate(' + (cx-wx*magnify) + 'px,' + (cy-wy*magnify) + 'px) scale(' + magnify + ')';
+    // Once the room covers the viewport, release the enlarged outdoor layer.
+    world.hidden = zoom === 1;
+    world.style.transform = world.hidden ? 'none' : 'translate(' + (cx-wx*magnify) + 'px,' + (cy-wy*magnify) + 'px) scale(' + magnify + ')';
     interior.style.visibility = 'visible';
     interior.style.opacity = quiet ? zoom : interval(zoom, .08, .65);
     const clip = [cy-ph/2, width-cx-pw/2, height-cy-ph/2, cx-pw/2];
@@ -204,7 +238,7 @@
       block.style.opacity = preference.matches ? 1 : interval(y, block.revealAt, block.revealAt + Math.min(120, height * .16));
     }
     if (!current) { showOpening(y); return; }
-    desk.style.opacity = '0'; stage.style.opacity = 1; stage.style.clipPath = 'none';
+    desk.style.visibility = 'hidden'; stage.style.opacity = 1; stage.style.clipPath = 'none';
     gates.style.visibility = 'hidden'; jeep.style.opacity = 1;
     const i = stops.indexOf(current);
     const end = stops[i+1]?.start ?? (current.start + current.section.offsetHeight);
@@ -259,9 +293,11 @@
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       preload.unobserve(entry.target);
+      prepareArt(stops.find(stop => stop.section === entry.target));
       entry.target.querySelectorAll('figure').forEach(loadChart);
     }
   }, {rootMargin: '100% 0px'});
+  prepareArt(stops[0]);
   stops.forEach(stop => preload.observe(stop.section));
 
   document.documentElement.classList.add('enhanced');
