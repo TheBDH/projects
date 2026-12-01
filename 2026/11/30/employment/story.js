@@ -24,9 +24,8 @@
   const stage = byId('stage'), desk = byId('desk'), computer = byId('computer');
   const world = byId('world'), interior = byId('interior'), room = byId('room');
   const jeep = byId('jeep'), gates = byId('gates'), building = byId('building');
-  const next = byId('next'), cue = byId('cue');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const clouds = [...document.querySelectorAll('.clouds')];
+  const clouds = document.querySelector('.clouds');
   const farHills = document.querySelector('.hills.far');
   const nearHills = document.querySelector('.hills.near');
   const asset = name => 'assets/' + name + '.svg';
@@ -36,13 +35,13 @@
   const horizon = 681.56 / 1080;
   const roadCenter = 978 / 1920;
   let width, height, inset, lower, introLength, finish, spinner, computerBox;
-  const chartRows = [...document.querySelectorAll('.charts')];
-  let activeAsset = '', scheduled = false, autoFrame = 0;
+  const blocks = [...document.querySelectorAll('.charts, .passage')];
+  let activeAsset = '', scheduled = false;
 
   function measure() {
     width = document.documentElement.clientWidth;
     height = stage.clientHeight;
-    inset = document.querySelector('.bar').offsetHeight;
+    inset = 0;
     lower = height;
     introLength = byId('opening').offsetHeight;
     finish = byId('closing').offsetTop;
@@ -57,10 +56,9 @@
       stop.bottom = stop.top + stop.board.offsetHeight;
       stop.leave = Math.max(stop.enter + 1, stop.bottom - lower);
     }
-    for (const row of chartRows) {
-      const board = row.closest('.reading');
-      const stop = stops.find(s => s.board === board);
-      row.revealAt = stop.top + row.offsetTop + Math.min(row.offsetHeight, (lower-inset)*.55) - lower;
+    for (const block of blocks) {
+      const stop = stops.find(item => item.board.contains(block));
+      block.revealAt = stop.top + block.offsetTop - height;
     }
     paint();
   }
@@ -68,11 +66,11 @@
   function landscape(day, travel) {
     const dusk = interval(day, .47, .96);
     world.style.setProperty('--dusk', dusk);
-    world.style.setProperty('--light', 1 - dusk);
+    byId('sky').style.setProperty('--twilight', (dusk * 100) + '%');
     byId('sun').style.left = mix(18, roadCenter * 100, day) + '%';
     byId('sun').style.top = mix(23, 48, day) - 9 * Math.sin(Math.PI * day) + '%';
     const drift = preference.matches ? Math.round(day * 5) / 5 : day;
-    for (const cloud of clouds) cloud.style.left = (-35 * drift) + '%';
+    clouds.style.left = (-170.84 * drift) + '%';
     farHills.style.left = (-87.5 * drift) + '%';
     nearHills.style.left = (-118.75 * drift) + '%';
     marks.forEach(({path, box}, i) => {
@@ -92,7 +90,7 @@
   function showOpening(y) {
     const p = clamp(y / introLength), quiet = preference.matches;
     desk.style.opacity = '1';
-    stage.style.visibility = p <= .025 ? 'hidden' : 'visible';
+    stage.style.opacity = quiet ? Number(p >= .46) : interval(p, .065, .14);
     interior.style.opacity = 0;
     building.style.visibility = 'hidden';
     world.style.transform = 'none';
@@ -112,8 +110,6 @@
       stage.style.clipPath = p >= .42 ? 'none' : 'inset(' + [cy-size,width-cx-size,height-cy-size,cx-size].map(v => Math.max(0,v)+'px').join(' ') + ')';
     }
     if (p >= .43) desk.style.opacity = '0';
-    cue.style.opacity = String(1-interval(p,0,.08));
-    cue.tabIndex = p < .08 ? 0 : -1;
     const gateFit = Math.min(width/1920,height/1080);
     const gateCenter = (width - 1920 * gateFit) / 2 + 978 * gateFit;
     const gateEye = (height - 1080 * gateFit) / 2 + 690 * gateFit;
@@ -130,7 +126,6 @@
     const arrival = quiet ? Number(p >= .72) : interval(p,.58,.76);
     vehicle(1-through*.13,(1-arrival)*height*.42,0);
     landscape(0, quiet ? 0 : through);
-    next.hidden = false;
   }
 
   function setArt(stop) {
@@ -144,7 +139,7 @@
   function showRoom(stop, entrance, approach) {
     setArt(stop);
     const quiet = preference.matches;
-    const depth = quiet ? Number(approach >= .45) : approach;
+    const depth = quiet ? (approach < .45 || approach > 1.6 ? 0 : 1) : approach;
     const aspect = {bank:752/712, school:714/508, university:992/534, hospital:704/554, tech:548/792}[stop.id];
     const bw = Math.min(width * .32, height * .56 * aspect) * depth;
     const bh = bw / aspect;
@@ -170,7 +165,7 @@
     const pw = aw * bw * magnify, ph = ah * bh * magnify;
     world.style.transform = 'translate(' + (cx-wx*magnify) + 'px,' + (cy-wy*magnify) + 'px) scale(' + magnify + ')';
     interior.style.visibility = 'visible';
-    interior.style.opacity = 1;
+    interior.style.opacity = quiet ? zoom : interval(zoom, .08, .65);
     const clip = [cy-ph/2, width-cx-pw/2, height-cy-ph/2, cx-pw/2];
     interior.style.clipPath = 'inset(' + clip.map(n => Math.max(0,n)+'px').join(' ') + ')';
 
@@ -205,9 +200,11 @@
         stop.board.style.setProperty('--cut-bottom',Math.max(0,stop.bottom-y-lower)+'px');
       }
     }
-    for (const row of chartRows) row.classList.toggle('revealed', y >= row.revealAt);
+    for (const block of blocks) {
+      block.style.opacity = preference.matches ? 1 : interval(y, block.revealAt, block.revealAt + Math.min(120, height * .16));
+    }
     if (!current) { showOpening(y); return; }
-    cue.tabIndex = -1; desk.style.opacity = '0'; stage.style.visibility = 'visible'; stage.style.clipPath = 'none';
+    desk.style.opacity = '0'; stage.style.opacity = 1; stage.style.clipPath = 'none';
     gates.style.visibility = 'hidden'; jeep.style.opacity = 1;
     const i = stops.indexOf(current);
     const end = stops[i+1]?.start ?? (current.start + current.section.offsetHeight);
@@ -216,7 +213,7 @@
     const phase = arriving ? clamp((y-current.start)/(current.enter-current.start))
       : travelingOut ? clamp((y-current.leave)/(end-current.leave)) : 1;
     const entrance = arriving ? interval(phase,.42,1) : travelingOut ? 1-interval(phase,0,.59) : 1;
-    const approach = arriving ? interval(phase,.03,.45) : travelingOut ? 1-interval(phase,.64,1) : 1;
+    const approach = arriving ? interval(phase,.03,.45) : travelingOut ? 1 + 2.4 * interval(phase,.56,1) : 1;
     const travel = i + (arriving ? .52*interval(phase,0,.42) : .52 + (travelingOut ? .48*interval(phase,.62,1) : 0));
     const finale = i === stops.length-1 ? interval(y, end, finish-height) : 0;
     const drive = preference.matches ? Number(finale >= .5) : finale;
@@ -224,72 +221,50 @@
     const distance = travel * 3 + 1 + drive * 4;
     landscape(day, preference.matches ? 0 : distance);
     showRoom(current, entrance, approach);
-    const bounce = preference.matches ? 0 : Math.sin(distance * 32) * 2.6 * (1-approach) * (1-drive);
+    const bounce = preference.matches ? 0 : Math.sin(distance * 32) * 2.6 * (arriving ? 1-approach : interval(phase,.56,.88)) * (1-drive);
     vehicle(.87 * (1-drive), (horizon-.97)*height*drive, bounce, (roadCenter-.5)*width*drive);
-    next.hidden = (y >= current.enter-1 && y <= current.leave+1) || y >= creditsTarget()-2;
   }
 
   function requestPaint() {
     if (!scheduled) { scheduled = true; requestAnimationFrame(paint); }
   }
-  function stopTravel() { cancelAnimationFrame(autoFrame); autoFrame = 0; }
-  function go(target) {
-    stopTravel();
-    const start = window.scrollY;
-    if (preference.matches) { window.scrollTo(0,target); return; }
-    const began = performance.now();
-    const duration = clamp(Math.abs(target-start)*.92,850,5400);
-    function step(now) {
-      const p = clamp((now-began)/duration);
-      window.scrollTo(0,mix(start,target,interval(p,0,1)));
-      if (p<1) autoFrame=requestAnimationFrame(step);
-    }
-    autoFrame=requestAnimationFrame(step);
-  }
-  function creditsTarget() {
-    return Math.min(finish-inset, document.documentElement.scrollHeight-window.innerHeight);
-  }
-  function advance() {
-    const destination = stops.find(stop => stop.enter > window.scrollY+3);
-    go(destination?.enter ?? creditsTarget());
-  }
-
-  // Editors can opt a confirmed figure into its published embed by setting
-  // data-published="true". Keep a readable link if the frame cannot load.
-  const embeds = new Map();
-  const published = document.querySelectorAll('figure[data-published="true"]');
-  function mount(figure) {
-    const id = figure.dataset.chart;
-    if (!/^[A-Za-z0-9]{5}(?:\/\d+)?$/.test(id)) return;
-    const frame = document.createElement('iframe');
-    frame.title = figure.querySelector('figcaption').textContent;
-    frame.src = 'https://datawrapper.dwcdn.net/'+id+'/';
-    const link = document.createElement('a');
-    link.href = frame.src; link.textContent = 'Open chart';
-    figure.querySelector('.chart-slot').replaceWith(frame,link);
-    embeds.set(frame.contentWindow,{frame,id:id.split('/')[0]});
-  }
-  if (published.length) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        observer.unobserve(entry.target); mount(entry.target);
-      }
-    },{rootMargin:'150% 0px'});
-    published.forEach(figure => observer.observe(figure));
-    window.addEventListener('message',event => {
-      const embed = embeds.get(event.source);
-      if (!embed || event.origin !== 'https://datawrapper.dwcdn.net') return;
-      const h = Number(event.data?.['datawrapper-height']?.[embed.id]);
-      if (Number.isFinite(h) && h > 0) embed.frame.style.height = h+'px';
+  // Load each stop's published charts before the camera reaches the reading surface.
+  function loadChart(figure) {
+    const mount = figure.querySelector('.chart-mount');
+    const dark = !!figure.closest('.bank, .school');
+    const script = document.createElement('script');
+    script.src = figure.querySelector('.chart-link').href + 'embed.js';
+    script.dataset.transparent = 'true';
+    script.dataset.dark = String(dark);
+    const observer = new MutationObserver(() => {
+      const chart = mount.querySelector('.datawrapper-script-embed > :first-child');
+      if (!chart?.shadowRoot) return;
+      const fonts = document.createElement('style');
+      fonts.textContent = `
+        :host, .web-component-body * { font-family: Georgia, "Times New Roman", serif !important; }
+        .block-source a, .block-attribution a, .block-get-data a {
+          color: ${dark ? '#fff4d9' : '#193c46'} !important;
+          text-decoration: underline;
+        }
+      `;
+      chart.shadowRoot.append(fonts);
+      mount.classList.add('ready');
+      observer.disconnect();
     });
+    observer.observe(mount, {childList: true, subtree: true});
+    script.onerror = () => { mount.classList.add('failed'); observer.disconnect(); };
+    mount.append(script);
   }
+  const preload = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      preload.unobserve(entry.target);
+      entry.target.querySelectorAll('figure').forEach(loadChart);
+    }
+  }, {rootMargin: '100% 0px'});
+  stops.forEach(stop => preload.observe(stop.section));
 
   document.documentElement.classList.add('enhanced');
-  next.addEventListener('click',advance);
-  cue.addEventListener('click',event => { event.preventDefault(); advance(); });
-  for (const name of ['wheel','touchstart','pointerdown','keydown']) {
-    window.addEventListener(name,stopTravel,{passive:true});
-  }
   window.addEventListener('scroll',requestPaint,{passive:true});
   window.addEventListener('resize',measure);
   window.addEventListener('pageshow',measure);
