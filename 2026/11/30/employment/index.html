@@ -13,9 +13,19 @@
 <main>
 <div id="opening">
 <div id="desk"><div id="computer">
-<img src="assets/computer.svg" alt="" fetchpriority="high">
-<img class="peripherals" src="assets/computer.svg" alt="">
-<a class="masthead" href="https://www.browndailyherald.com/"><img src="assets/herald.png" alt="The Brown Daily Herald"></a>
+<svg id="computer-art" viewBox="0 0 1160 1010" preserveAspectRatio="none">
+  <defs>
+    <clipPath id="case-crop"><rect width="1160" height="661.55"/></clipPath>
+    <clipPath id="peripheral-crop"><rect y="660.54" width="1160" height="349.46"/></clipPath>
+  </defs>
+  <image aria-hidden="true" class="case" href="assets/computer.svg" width="1160" height="1010"/>
+  <image aria-hidden="true" class="peripherals" href="assets/computer.svg" width="1160" height="1010"
+       clip-path="url(#peripheral-crop)" transform="translate(145 165.3875) scale(.75)"/>
+  <a class="masthead" href="https://www.browndailyherald.com/" aria-label="The Brown Daily Herald">
+    <image href="assets/herald-masthead.png" x="432.68" y="604.67" width="266.8" height="47.1"/>
+  </a>
+</svg>
+<div id="computer-content">
 <div id="screen"><div class="terminal">
 <div class="prompt">herald:~$ ./alumni-outcomes</div>
 <h1>From concentration to career: Do Brown alums use their concentrations in their jobs?</h1>
@@ -23,7 +33,7 @@
 <p class="byline">By Rebecca Goodman, Samah Hamid</p>
 <div class="search" aria-hidden="true">Searching records <span id="spinner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
 </div></div></div>
-</div></div>
+</div></div></div>
 <div id="stage" aria-hidden="true" hidden>
 <div id="world">
   <div id="sky"><svg viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
