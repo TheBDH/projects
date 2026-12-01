@@ -40,7 +40,7 @@
   let width, height, introLength, finish, spinner, computerBox;
   const blocks = stops.flatMap(stop => stop.blocks);
   let resizeAnchor, anchorScrollY, pageHeight;
-  let scheduled = false, paintedStop = null, paintedEntrance, paintedDepth, paintedQuiet;
+  let scheduled = false, paintedStop = null, paintedEntrance, paintedDepth, paintedQuiet, paintedDusk;
 
   // Capture against the previous layout: by the time resize fires the DOM has
   // already reflowed. On the road the landmark is a camera phase; in a room
@@ -123,15 +123,22 @@
   }
 
   function landscape(day, travel) {
-    const dusk = interval(day, .47, .96);
-    world.style.setProperty('--dusk', dusk);
-    world.style.setProperty('--twilight', (dusk * 100) + '%');
-    byId('sun').style.left = mix(18, roadCenter * 100, day) + '%';
-    byId('sun').style.top = mix(23, 48, day) - 9 * Math.sin(Math.PI * day) + '%';
+    // The sky, sun and clouds all repaint when dusk changes, so step it in 1% increments
+    // instead of repainting them on every scroll frame.
+    const dusk = Math.round(interval(day, .47, .96) * 100) / 100;
+    if (dusk !== paintedDusk) {
+      paintedDusk = dusk;
+      world.style.setProperty('--dusk', dusk);
+      world.style.setProperty('--twilight', (dusk * 100) + '%');
+    }
+    // Move the scenery with translate, which the compositor can apply without layout or repaint.
+    const sunX = mix(18, roadCenter * 100, day) / 100 * width;
+    const sunY = (mix(23, 48, day) - 9 * Math.sin(Math.PI * day)) / 100 * height;
+    byId('sun').style.translate = sunX + 'px ' + sunY + 'px';
     const drift = preference.matches ? Math.round(day * 5) / 5 : day;
-    clouds.style.left = (-170.84 * drift) + '%';
-    farHills.style.left = (-87.5 * drift) + '%';
-    nearHills.style.left = (-118.75 * drift) + '%';
+    clouds.style.translate = (-1.7084 * width * drift) + 'px 0';
+    farHills.style.translate = (-.875 * width * drift) + 'px 0';
+    nearHills.style.translate = (-1.1875 * width * drift) + 'px 0';
     marks.forEach(({path, box}, i) => {
       const progress = (1 - i / marks.length + travel * .46) % 1;
       const depth = progress ** 1.8;
@@ -301,7 +308,10 @@
       }
     }
     for (const block of blocks) {
-      block.style.opacity = preference.matches ? 1 : interval(y, block.revealAt, block.revealAt + Math.max(1, Math.min(120, height * .16, block.pageHeight - 1)));
+      const opacity = preference.matches ? 1 : Math.round(100 * interval(y, block.revealAt, block.revealAt + Math.max(1, Math.min(120, height * .16, block.pageHeight - 1)))) / 100;
+      if (block.paintedOpacity === opacity) continue;
+      block.paintedOpacity = opacity;
+      block.style.opacity = opacity;
     }
     if (!current) { showOpening(y); return; }
     desk.style.visibility = 'hidden'; stage.style.opacity = 1; stage.style.clipPath = 'none';
@@ -372,7 +382,12 @@
 
   document.documentElement.classList.add('enhanced');
   window.addEventListener('scroll',requestPaint,{passive:true});
-  window.addEventListener('resize',measure);
+  // Mobile browsers fire resize whenever the address bar slides in or out. The stage is sized to the
+  // largest viewport, so those events change nothing; re-measuring would stall the scroll.
+  window.addEventListener('resize',() => {
+    if (width === document.documentElement.clientWidth && height === stage.clientHeight) requestPaint();
+    else measure();
+  });
   window.addEventListener('pageshow',measure);
   preference.addEventListener('change',measure);
   const observer = new ResizeObserver(measure);
