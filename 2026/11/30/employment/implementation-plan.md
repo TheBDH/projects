@@ -2,7 +2,7 @@
 
 ## Article site implementation plan
 
-Working folder: `2026/11/post-grad-employment/` in `TheBDH/projects`. Recent projects use a day directory beneath the month. Before the site goes live, confirm with the desk which publication date belongs in the URL. If the desk wants a dated URL, place the project folder under that date before launch. All asset paths should be relative.
+The working folder is `2026/11/30/employment/` in `TheBDH/projects`. Before the site goes live, confirm the publication date in the URL with the desk. All asset paths should be relative.
 
 The November 30 Article tab supplies the order of the reporting and 21 chart slots. Use editorial prompts as visible prototype copy. Use labeled, full-size chart placeholders, with each source ID kept alongside its slot. The final copy, figures, chart titles and published embeds can then be replaced independently of the camera sequence. Reconcile the sequence with the approved Article tab before launch. The draft’s sourcing tables, editing notes and cut material are outside the article. [Article tab](https://docs.google.com/document/d/10gqea50FlqpNsLe0SxEnT-jFIXMizjMe2DcAvtAJAac/edit?tab=t.14mzjt2pozhy) · [Chart index, Sheet1](https://docs.google.com/spreadsheets/d/16NkHt3vYWaZY-vOJ1M7fo8c0VSw85r_p18atUemYi8E/edit)
 
