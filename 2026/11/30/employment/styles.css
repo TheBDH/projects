@@ -65,8 +65,8 @@ h1 { margin: .47em 0 .24em; font: 700 6.35cqw/1.05 var(--mono); letter-spacing: 
 #spinner i:nth-child(7) { grid-area: 3/1; animation-delay: -.26s; }
 #spinner i:nth-child(8) { grid-area: 2/1; animation-delay: -.13s; }
 #stage { position: fixed; z-index: 1; pointer-events: none; }
-#world, #interior { position: absolute; inset: 0; overflow: hidden; transform-origin: 0 0; }
-#world > *, #ground > *, #gates img, #room { position: absolute; }
+#world { position: absolute; inset: 0; overflow: hidden; transform-origin: 0 0; }
+#world > *, #ground > *, #gates img { position: absolute; }
 #sky { inset: 0; }
 #sky svg { width: 100%; height: 100%; display: block; }
 .hills, .clouds { top: 0; left: 0; width: 100%; height: 100%; }
@@ -86,13 +86,10 @@ h1 { margin: .47em 0 .24em; font: 700 6.35cqw/1.05 var(--mono); letter-spacing: 
 #ground > * { inset: 0; width: 100%; height: 100%; }
 #gates { left: 0; top: 0; }
 #gates img { object-fit: contain; width: 100%; height: 100%; inset: 0; }
-#building { transform-origin: 0 0; }
-#building img, #room img { width: 100%; height: 100%; display: block; }
+#architecture { position: absolute; inset: 0; width: 100%; height: 100%; }
 #jeep { transform-origin: 50% 100%; left: 50%; bottom: 3%; width: min(26vw, 32vh); aspect-ratio: 1038 / 960; }
 #jeep .bodywork { transform: translateY(var(--bounce, 0px)); }
 #jeep .parked { display: none; }
-#interior { overflow: hidden; }
-#room { max-width: none; transform-origin: 0 0; }
 .bank { --board: #383530; --type: #faf2dd; --line: #979282; }
 .school { --board: #496750; --type: #fff6db; --line: #a7b89d; }
 .university { --board: #d7e8e5; --type: #193a36; --line: #91aca7; }
@@ -103,8 +100,8 @@ h1 { margin: .47em 0 .24em; font: 700 6.35cqw/1.05 var(--mono); letter-spacing: 
 .reading:focus { outline: none; }
 .passage { max-width: 42rem; margin: 0 auto; padding: .65rem 0; }
 .passage, .credits p { font-size: clamp(17px, 1.3vw, 21px); line-height: 1.55; }
-.charts { display: flex; align-items: start; overflow-x: auto; gap: 14px; margin: 1.2rem auto; padding-bottom: 8px; max-width: 960px; }
-figure { position: relative; flex: 1 0 0; min-width: min(300px, 80vw); margin: 0; }
+.charts { display: flex; flex-wrap: wrap; align-items: start; gap: 24px 14px; margin: 1.2rem auto; padding-bottom: 8px; max-width: 960px; }
+figure { position: relative; flex: 1 1 300px; min-width: 0; margin: 0; }
 /* Preserve the chart slot while Datawrapper mounts and measures its contents. */
 .enhanced figure { min-height: var(--chart-height); }
 .enhanced figure:has(.chart-mount.failed) { min-height: 0; }
@@ -115,12 +112,13 @@ figure { position: relative; flex: 1 0 0; min-width: min(300px, 80vw); margin: 0
 #closing { position: relative; z-index: 3; padding: 60px 5vw; background: #243c32; color: #f7efda; }
 .credits { max-width: 42rem; margin: auto; }
 .credits h2 { margin-bottom: 20px; } .credits p { margin: .55rem 0; }
-.enhanced #opening { height: 310svh; }
+.enhanced { --drive-out: 47svh; }
+.enhanced #opening { height: calc(100svh + var(--drive-out)); }
 .enhanced #desk { position: fixed; z-index: 0; }
-.enhanced .stop { padding-top: 88svh; padding-bottom: 47svh; background: transparent; pointer-events: none; }
-.enhanced .reading { min-height: 100svh; clip-path: inset(100% 0 0); pointer-events: none; }
+.enhanced .stop { padding-top: 88svh; padding-bottom: var(--drive-out); background: transparent; pointer-events: none; }
+.enhanced .reading { min-height: 100svh; padding-bottom: 100svh; clip-path: inset(100% 0 0); pointer-events: none; }
 .enhanced .stop.awaiting-art .reading.active { background: var(--board); }
-.enhanced .reading.active { pointer-events: auto; clip-path: inset(var(--cut-top,0px) 0 var(--cut-bottom,0px)); }
+.enhanced .reading.active { pointer-events: auto; clip-path: none; }
 .enhanced #closing { margin-top: 245svh; }
 @media(max-aspect-ratio: 4/5) {
   .hills { transform: scaleY(.65); }
@@ -143,7 +141,7 @@ figure { position: relative; flex: 1 0 0; min-width: min(300px, 80vw); margin: 0
   #jeep img { display: none; }
   #jeep .parked { display: block; }
   #spinner i:first-child { visibility: hidden; }
-  .enhanced #opening { height: 155svh; }
-  .enhanced .stop { padding-top: 44svh; padding-bottom: 22svh; }
+  .enhanced { --drive-out: 22svh; }
+  .enhanced .stop { padding-top: 44svh; }
   .enhanced #closing { margin-top: 145svh; }
 }

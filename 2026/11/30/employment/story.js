@@ -19,11 +19,14 @@
     { id: 'tech', window: [.310,.668,.318,.132], surface: [.66,.32,.46,.38], tilt: 0, side: -1 }
   ];
   const stops = destinations.map(config => ({
-    ...config, section: byId(config.id), board: byId(config.id + '-board')
+    ...config, section: byId(config.id), board: byId(config.id + '-board'),
+    blocks: [...byId(config.id + '-board').querySelectorAll('figure, .passage')]
   }));
   const stage = byId('stage'), desk = byId('desk'), computer = byId('computer');
-  const world = byId('world'), interior = byId('interior'), room = byId('room');
-  const jeep = byId('jeep'), gates = byId('gates'), building = byId('building');
+  const world = byId('world'), canvas = byId('architecture');
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const jeep = byId('jeep'), gates = byId('gates');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const clouds = document.querySelector('.clouds');
   const farHills = document.querySelector('.hills.far');
@@ -34,15 +37,62 @@
   const marks = [...byId('marks').children].map(path => ({path, box: path.getBBox()}));
   const horizon = 681.56 / 1080;
   const roadCenter = 978 / 1920;
-  let width, height, inset, lower, introLength, finish, spinner, computerBox;
-  const blocks = [...document.querySelectorAll('.charts, .passage')];
-  let activeArt = null, scheduled = false;
+  let width, height, introLength, finish, spinner, computerBox;
+  const blocks = stops.flatMap(stop => stop.blocks);
+  let resizeAnchor, anchorScrollY, pageHeight;
+  let scheduled = false, paintedStop = null, paintedEntrance, paintedDepth, paintedQuiet;
+
+  // Capture against the previous layout: by the time resize fires the DOM has
+  // already reflowed. On the road the landmark is a camera phase; in a room
+  // it is the paragraph or figure the reader can actually see.
+  function readingPosition(y) {
+    function between(start, end) {
+      const fraction = clamp((y - start()) / Math.max(1, end() - start()));
+      return () => mix(start(), end(), fraction);
+    }
+    if (y < introLength) return between(() => 0, () => introLength);
+    for (const stop of stops) {
+      if (y < stop.enter) return between(() => stop.start, () => stop.enter);
+      if (y <= stop.leave) {
+        const eye = Math.min(150, height * .2);
+        const block = stop.blocks.find(el => el.pageTop + el.pageHeight > y + eye);
+        if (block) {
+          const topOnScreen = block.pageTop - y;
+          if (block.matches('figure') && topOnScreen < 0) {
+            const fraction = clamp((eye - topOnScreen) / block.pageHeight);
+            return () => block.pageTop + fraction * block.pageHeight - eye;
+          }
+          return () => block.pageTop - topOnScreen;
+        }
+        const remaining = stop.leave - y;
+        return () => stop.leave - remaining;
+      }
+      if (y < stop.end) return between(() => stop.leave, () => stop.end);
+    }
+    const last = stops[stops.length - 1];
+    if (y < finish - height) return between(() => last.end, () => finish - height);
+    const creditsTop = finish - y;
+    return () => finish - creditsTop;
+  }
 
   function measure() {
+    const y = window.scrollY;
+    const sameViewport = width === document.documentElement.clientWidth && height === stage.clientHeight;
+    // A shorter document can clamp scrollY before the resize event is delivered.
+    // In that case the last painted reading position is the one to restore.
+    if (height && sameViewport && Math.abs(y - anchorScrollY) > 1 &&
+        y < document.documentElement.scrollHeight - window.innerHeight - 1) {
+      resizeAnchor = readingPosition(y);
+    }
     width = document.documentElement.clientWidth;
     height = stage.clientHeight;
-    inset = 0;
-    lower = height;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(width * pixelRatio), pixelHeight = Math.round(height * pixelRatio);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      paintedStop = null;
+    }
     introLength = byId('opening').offsetHeight;
     finish = byId('closing').offsetTop;
     computer.style.transform = 'none';
@@ -51,15 +101,24 @@
     spinner = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2, cell: bounds.width / 3 };
     for (const stop of stops) {
       stop.start = stop.section.offsetTop;
-      stop.top = stop.start + stop.board.offsetTop;
-      stop.enter = stop.top - inset;
-      stop.bottom = stop.top + stop.board.offsetHeight;
-      stop.leave = Math.max(stop.enter + 1, stop.bottom - lower);
+      stop.end = stop.start + stop.section.offsetHeight;
+      stop.enter = stop.start + stop.board.offsetTop;
+      // The trailing viewport of padding keeps the room parked until the final line scrolls past the top.
+      const lastBlock = stop.board.lastElementChild;
+      stop.leave = stop.enter + lastBlock.offsetTop + lastBlock.offsetHeight;
     }
     for (const block of blocks) {
-      const stop = stops.find(item => item.board.contains(block));
-      block.revealAt = stop.top + block.offsetTop - height;
+      const bounds = block.getBoundingClientRect();
+      block.pageTop = window.scrollY + bounds.top;
+      block.pageHeight = bounds.height;
+      block.revealAt = block.pageTop - height;
     }
+    pageHeight = document.documentElement.scrollHeight;
+    if (resizeAnchor) {
+      const target = clamp(resizeAnchor(), 0, document.documentElement.scrollHeight - window.innerHeight);
+      if (Math.abs(target - window.scrollY) > 1) window.scrollTo(0, target);
+    }
+    anchorScrollY = window.scrollY;
     paint();
   }
 
@@ -91,24 +150,26 @@
     const p = clamp(y / introLength), quiet = preference.matches;
     desk.style.visibility = p < .43 ? 'visible' : 'hidden';
     stage.style.opacity = quiet ? Number(p >= .46) : interval(p, .065, .14);
-    interior.style.opacity = 0;
-    building.style.visibility = 'hidden';
-    world.hidden = false;
+    canvas.hidden = true;
+    paintedStop = null;
     world.style.transform = 'none';
     gates.style.visibility = p < .96 ? 'visible' : 'hidden';
-    let opening = interval(p, .42,.63), through = interval(p,.70,.96);
+    let opening = interval(p,.42,.54), through = interval(p,.59,.93);
     if (quiet) {
       stage.style.clipPath = p < .46 ? 'inset(50%)' : 'none';
-      opening = Number(p >= .58); through = Number(p >= .78);
+      opening = Number(p >= .50); through = Number(p >= .68);
+      computer.style.transform = 'none';
+    } else if (p >= .42) {
+      stage.style.clipPath = 'none';
       computer.style.transform = 'none';
     } else {
-      const pan = interval(p,.025,.32), zoom = interval(p,.035,.42);
+      const pan = interval(p,0,.32), zoom = p / .42;
       const cx = mix(spinner.x,width*.5,pan), cy = mix(spinner.y,height*.5,pan);
       const scale = Math.exp(zoom * Math.log((Math.max(width,height)*1.16) / Math.max(1,spinner.cell)));
       const size = spinner.cell * scale / 2;
       computer.style.transformOrigin = (spinner.x-computerBox.left) + 'px ' + (spinner.y-computerBox.top) + 'px';
       computer.style.transform = 'translate(' + (cx-spinner.x) + 'px,' + (cy-spinner.y) + 'px) scale(' + scale + ')';
-      stage.style.clipPath = p >= .42 ? 'none' : 'inset(' + [cy-size,width-cx-size,height-cy-size,cx-size].map(v => Math.max(0,v)+'px').join(' ') + ')';
+      stage.style.clipPath = 'inset(' + [cy-size,width-cx-size,height-cy-size,cx-size].map(v => Math.max(0,v)+'px').join(' ') + ')';
     }
     const gateFit = Math.min(width/1920, height/1080);
     const gateWidth = 1920 * gateFit;
@@ -131,8 +192,8 @@
       byId(id).style.transformOrigin = (hinge * gateFit) + 'px 65%';
       byId(id).style.transform = 'perspective(1200px) rotateY('+sign*opening*86+'deg)';
     }
-    jeep.style.opacity = quiet ? Number(p >= .72) : interval(p,.58,.70);
-    const arrival = quiet ? Number(p >= .72) : interval(p,.58,.76);
+    jeep.style.opacity = quiet ? Number(p >= .58) : interval(p,.50,.60);
+    const arrival = quiet ? Number(p >= .58) : interval(p,.50,.64);
     vehicle(1-through*.13,(1-arrival)*height*.42,0);
     landscape(0, quiet ? 0 : through);
   }
@@ -158,69 +219,76 @@
 
   function showRoom(stop, entrance, approach) {
     prepareArt(stop);
-    if (!stop.art.ready) {
-      building.style.visibility = interior.style.visibility = 'hidden';
-      world.hidden = false;
-      world.style.transform = 'none';
-      return;
-    }
-    if (activeArt !== stop.art) {
-      activeArt = stop.art;
-      building.replaceChildren(activeArt.exterior);
-      room.replaceChildren(activeArt.inside);
-    }
     const quiet = preference.matches;
     const depth = quiet ? (approach < .45 || approach > 1.6 ? 0 : 1) : approach;
+    if (!stop.art.ready || !depth) {
+      canvas.hidden = true;
+      world.style.transform = 'none';
+      paintedStop = null;
+      return;
+    }
+    canvas.hidden = false;
+    if (paintedStop === stop && paintedEntrance === entrance && paintedDepth === depth && paintedQuiet === quiet) return;
+    paintedStop = stop;
+    paintedEntrance = entrance;
+    paintedDepth = depth;
+    paintedQuiet = quiet;
+    context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    context.clearRect(0, 0, width, height);
     const aspect = {bank:752/712, school:714/508, university:992/534, hospital:704/554, tech:548/792}[stop.id];
     const bw = Math.min(width * .32, height * .56 * aspect) * depth;
     const bh = bw / aspect;
     const shoulder = width * (roadCenter + stop.side * .167 * depth);
     const bx = stop.side < 0 ? shoulder - bw : shoulder;
     const by = height * (horizon + .17 * depth) - bh;
-    Object.assign(building.style, {visibility: depth > 0 ? 'visible' : 'hidden',
-      width: bw+'px', height: bh+'px', left: bx+'px', top: by+'px'});
-
-    if (!depth) {
-      interior.style.visibility = 'hidden';
-      world.hidden = false;
-      world.style.transform = 'none';
-      return;
-    }
-
-    // Project the window and its interior through the same camera. As the
-    // aperture crosses each screen edge, that edge stops clipping the room.
+    // Project the façade and clipped interior into the same viewport-sized frame.
     const [ax, ay, aw, ah] = stop.window;
     const wx = bx + bw * ax, wy = by + bh * ay;
     const zoom = quiet ? Number(entrance > .42) : interval(entrance, 0, .64);
+    const straighten = quiet ? Number(entrance >= .85) : interval(entrance, .67, .99);
     const magnify = (1.04 * Math.max(width / (aw*bw), height / (ah*bh))) ** zoom;
     const cx = mix(wx, width/2, zoom), cy = mix(wy, height/2, zoom);
     const pw = aw * bw * magnify, ph = ah * bh * magnify;
-    // Once the room covers the viewport, release the enlarged outdoor layer.
-    world.hidden = zoom === 1;
-    world.style.transform = world.hidden ? 'none' : 'translate(' + (cx-wx*magnify) + 'px,' + (cy-wy*magnify) + 'px) scale(' + magnify + ')';
-    interior.style.visibility = 'visible';
-    interior.style.opacity = quiet ? zoom : interval(zoom, .08, .65);
-    const clip = [cy-ph/2, width-cx-pw/2, height-cy-ph/2, cx-pw/2];
-    interior.style.clipPath = 'inset(' + clip.map(n => Math.max(0,n)+'px').join(' ') + ')';
+    // Only the outdoor scenery needs a modest zoom. Once close, the façade
+    // occludes it. Keep that layer painted behind the window on the way out.
+    const backgroundScale = Math.min(3, magnify);
+    const backgroundX = clamp(cx-wx*backgroundScale, width*(1-backgroundScale), 0);
+    const backgroundY = clamp(cy-wy*backgroundScale, height*(1-backgroundScale), 0);
+    world.style.transform = 'translate(' + backgroundX + 'px,' + backgroundY + 'px) scale(' + backgroundScale + ')';
+    if (zoom < 1 || pw < width || ph < height) {
+      context.drawImage(stop.art.exterior, cx - ax*bw*magnify, cy - ay*bh*magnify, bw*magnify, bh*magnify);
+    }
+    if (zoom === 0) return;
 
     const [sx,sy,sw,sh] = stop.surface;
     const fit = Math.max(width/1920,height/1080);
     const rw = 1920*fit, rh = 1080*fit;
     const initialX = clamp(width/2-sx*rw,width-rw,0);
     const initialY = clamp(height/2-sy*rh,height-rh,0);
-    const straighten = quiet ? Number(entrance >= .85) : interval(entrance, .67, .99);
     const target = Math.max(width/(rw*sw),height/(rh*sh))*1.09;
     const framed = Math.min(1, Math.max(pw/width, ph/height));
     const scale = framed * target ** straighten;
     const centerX = cx + (initialX+sx*rw-width/2) * framed * (1-straighten);
     const centerY = cy + (initialY+sy*rh-height/2) * framed * (1-straighten);
-    Object.assign(room.style,{width:rw+'px',height:rh+'px',left:'0',top:'0',
-      transform:'translate('+centerX+'px,'+centerY+'px) rotate('+(stop.tilt*straighten)+'deg) scale('+scale+') translate('+(-sx*rw)+'px,'+(-sy*rh)+'px)'});
+    context.save();
+    context.beginPath();
+    context.rect(cx-pw/2, cy-ph/2, pw, ph);
+    context.clip();
+    context.globalAlpha = quiet ? 1 : interval(zoom, .08, .65);
+    context.translate(centerX, centerY);
+    context.rotate(stop.tilt * straighten * Math.PI / 180);
+    context.scale(scale, scale);
+    context.drawImage(stop.art.inside, -sx*rw, -sy*rh, rw, rh);
+    context.restore();
   }
 
   function paint() {
     scheduled = false;
     const y = Math.max(0,window.scrollY);
+    if (!resizeAnchor || Math.abs(y - anchorScrollY) > 1) {
+      resizeAnchor = readingPosition(y);
+      anchorScrollY = y;
+    }
     let current = null;
     for (const stop of stops) {
       if (y >= stop.start) current = stop;
@@ -230,12 +298,10 @@
       if (active) {
         const opacity = Math.min(interval(y,stop.enter-edge,stop.enter),1-interval(y,stop.leave,stop.leave+edge));
         stop.board.style.opacity = preference.matches ? Number(opacity > .5) : opacity;
-        stop.board.style.setProperty('--cut-top',Math.max(0,inset-(stop.top-y))+'px');
-        stop.board.style.setProperty('--cut-bottom',Math.max(0,stop.bottom-y-lower)+'px');
       }
     }
     for (const block of blocks) {
-      block.style.opacity = preference.matches ? 1 : interval(y, block.revealAt, block.revealAt + Math.min(120, height * .16));
+      block.style.opacity = preference.matches ? 1 : interval(y, block.revealAt, block.revealAt + Math.max(1, Math.min(120, height * .16, block.pageHeight - 1)));
     }
     if (!current) { showOpening(y); return; }
     desk.style.visibility = 'hidden'; stage.style.opacity = 1; stage.style.clipPath = 'none';
@@ -246,7 +312,7 @@
     const travelingOut = y > current.leave;
     const phase = arriving ? clamp((y-current.start)/(current.enter-current.start))
       : travelingOut ? clamp((y-current.leave)/(end-current.leave)) : 1;
-    const entrance = arriving ? interval(phase,.42,1) : travelingOut ? 1-interval(phase,0,.59) : 1;
+    const entrance = arriving ? interval(phase,.42,1) : travelingOut ? 1-clamp(phase/.59) : 1;
     const approach = arriving ? interval(phase,.03,.45) : travelingOut ? 1 + 2.4 * interval(phase,.56,1) : 1;
     const travel = i + (arriving ? .52*interval(phase,0,.42) : .52 + (travelingOut ? .48*interval(phase,.62,1) : 0));
     const finale = i === stops.length-1 ? interval(y, end, finish-height) : 0;
@@ -260,7 +326,13 @@
   }
 
   function requestPaint() {
-    if (!scheduled) { scheduled = true; requestAnimationFrame(paint); }
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      if (width !== document.documentElement.clientWidth || height !== stage.clientHeight ||
+          pageHeight !== document.documentElement.scrollHeight) measure();
+      else paint();
+    });
   }
   // Load each stop's published charts before the camera reaches the reading surface.
   function loadChart(figure) {
@@ -273,15 +345,13 @@
     const observer = new MutationObserver(() => {
       const chart = mount.querySelector('.datawrapper-script-embed > :first-child');
       if (!chart?.shadowRoot) return;
-      const fonts = document.createElement('style');
-      fonts.textContent = `
+      const styles = document.createElement('style');
+      styles.textContent = `
         :host, .web-component-body * { font-family: Georgia, "Times New Roman", serif !important; }
-        .block-source a, .block-attribution a, .block-get-data a {
-          color: ${dark ? '#fff4d9' : '#193c46'} !important;
-          text-decoration: underline;
-        }
+        .container-footer, .container-footer * { color: var(--type) !important; }
+        .container-footer a { text-decoration: underline; }
       `;
-      chart.shadowRoot.append(fonts);
+      chart.shadowRoot.append(styles);
       mount.classList.add('ready');
       observer.disconnect();
     });
@@ -311,12 +381,12 @@
     event.preventDefault(); window.scrollTo(0,stops[0].enter); paint(); stops[0].board.focus({preventScroll:true});
   });
   document.addEventListener('focusin', event => {
-    const row = event.target.closest('.charts');
-    if (!row) return;
-    const stop = stops.find(item => item.board.contains(row));
-    const top = stop.top + row.offsetTop;
-    if (top < window.scrollY + inset || top + row.offsetHeight > window.scrollY + lower) {
-      window.scrollTo(0,clamp(top-inset,stop.enter,stop.leave));
+    const figure = event.target.closest('figure');
+    if (!figure || !event.target.matches(':focus-visible')) return;
+    const stop = stops.find(item => item.board.contains(figure));
+    if (window.scrollY < stop.enter || window.scrollY > stop.leave) {
+      const top = window.scrollY + figure.getBoundingClientRect().top;
+      window.scrollTo(0,clamp(top,stop.enter,stop.leave));
       paint();
     }
   });
