@@ -94,7 +94,7 @@ h1 { margin: .47em 0 .24em; font: 700 6.35cqw/1.05 var(--mono); letter-spacing: 
 .school { --board: #496750; --type: #fff6db; --line: #a7b89d; }
 .university { --board: #d7e8e5; --type: #193a36; --line: #91aca7; }
 .hospital { --board: #c2dedc; --type: #19393a; --line: #85aaaa; }
-.tech { --board: #d4eaf1; --type: #1c3a42; --line: #8baeb9; }
+.tech { --board: #e3f9ff; --type: #1c3a42; --line: #8baeb9; }
 .stop { position: relative; color: var(--type); background: var(--board); }
 .reading { position: relative; z-index: 3; padding: 34px max(5vw, calc((100vw - 960px) / 2)) 46px; }
 .reading:focus { outline: none; }

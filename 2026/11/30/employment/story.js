@@ -15,8 +15,8 @@
     { id: 'bank', window: [.515,.648,.141,.256], surface: [.66,.34,.49,.43], tilt: -5, side: -1 },
     { id: 'school', window: [.511,.579,.059,.132], surface: [.425,.35,.34,.33], tilt: 0, side: 1 },
     { id: 'university', window: [.516,.358,.366,.380], surface: [.40,.35,.40,.46], tilt: 0, side: -1 },
-    { id: 'hospital', window: [.512,.887,.158,.167], surface: [.63,.34,.42,.32], tilt: 0, side: 1 },
-    { id: 'tech', window: [.310,.668,.318,.132], surface: [.66,.32,.46,.38], tilt: 0, side: -1 }
+    { id: 'hospital', window: [.519,.521,.065,.108], surface: [.63,.34,.42,.32], tilt: 0, side: 1 },
+    { id: 'tech', roomRevision: 2, window: [.310,.668,.318,.132], surface: [.477,.335,.54,.41], tilt: 0, side: -1 }
   ];
   const stops = destinations.map(config => ({
     ...config, section: byId(config.id), board: byId(config.id + '-board'),
@@ -205,7 +205,7 @@
     const exterior = new Image(), inside = new Image();
     exterior.alt = inside.alt = '';
     exterior.src = asset(stop.id);
-    inside.src = asset(stop.id + '-room');
+    inside.src = asset(stop.id + '-room') + (stop.roomRevision ? '?v=' + stop.roomRevision : '');
     stop.art = {exterior, inside, ready: false};
     stop.section.classList.add('awaiting-art');
     Promise.all([exterior.decode(), inside.decode()]).then(() => {
