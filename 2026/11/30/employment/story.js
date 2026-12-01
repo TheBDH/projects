@@ -23,6 +23,7 @@
     blocks: [...byId(config.id + '-board').querySelectorAll('figure, .passage')]
   }));
   const stage = byId('stage'), desk = byId('desk'), computer = byId('computer');
+  const computerArt = byId('computer-art'), computerContent = byId('computer-content');
   const world = byId('world'), canvas = byId('architecture');
   const context = canvas.getContext('2d');
   if (!context) return;
@@ -95,8 +96,12 @@
     }
     introLength = byId('opening').offsetHeight;
     finish = byId('closing').offsetTop;
-    computer.style.transform = 'none';
+    computerContent.removeAttribute('style');
     computerBox = computer.getBoundingClientRect();
+    Object.assign(computerArt.style, {
+      left: -computerBox.left + 'px', top: -computerBox.top + 'px',
+      width: width + 'px', height: height + 'px'
+    });
     const bounds = byId('spinner').getBoundingClientRect();
     spinner = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2, cell: bounds.width / 3 };
     for (const stop of stops) {
@@ -153,6 +158,21 @@
     jeep.style.setProperty('--bounce', bounce + 'px');
     jeep.style.transform = 'translate(calc(-50% + ' + shift + 'px),' + rise + 'px) scale(' + scale + ')';
   }
+  // Size the lettering at its displayed resolution. Project the
+  // illustration into a viewport-sized SVG so deep zooms only paint visible paths.
+  function frameComputer(scale, cx, cy) {
+    const left = cx + (computerBox.left - spinner.x) * scale;
+    const top = cy + (computerBox.top - spinner.y) * scale;
+    const drawnWidth = computerBox.width * scale, drawnHeight = computerBox.height * scale;
+    Object.assign(computerContent.style, {
+      left: (left - computerBox.left) + 'px', top: (top - computerBox.top) + 'px',
+      width: drawnWidth + 'px', height: drawnHeight + 'px'
+    });
+    computerContent.style.setProperty('--spinner-gap', scale + 'px');
+    const unitsX = 1160 / drawnWidth, unitsY = 1010 / drawnHeight;
+    computerArt.setAttribute('viewBox', [-left * unitsX, -top * unitsY, width * unitsX, height * unitsY].join(' '));
+  }
+
   function showOpening(y) {
     const p = clamp(y / introLength), quiet = preference.matches;
     desk.style.visibility = p < .43 ? 'visible' : 'hidden';
@@ -165,17 +185,15 @@
     if (quiet) {
       stage.style.clipPath = p < .46 ? 'inset(50%)' : 'none';
       opening = Number(p >= .50); through = Number(p >= .68);
-      computer.style.transform = 'none';
+      frameComputer(1, spinner.x, spinner.y);
     } else if (p >= .42) {
       stage.style.clipPath = 'none';
-      computer.style.transform = 'none';
     } else {
       const pan = interval(p,0,.32), zoom = p / .42;
       const cx = mix(spinner.x,width*.5,pan), cy = mix(spinner.y,height*.5,pan);
       const scale = Math.exp(zoom * Math.log((Math.max(width,height)*1.16) / Math.max(1,spinner.cell)));
       const size = spinner.cell * scale / 2;
-      computer.style.transformOrigin = (spinner.x-computerBox.left) + 'px ' + (spinner.y-computerBox.top) + 'px';
-      computer.style.transform = 'translate(' + (cx-spinner.x) + 'px,' + (cy-spinner.y) + 'px) scale(' + scale + ')';
+      frameComputer(scale, cx, cy);
       stage.style.clipPath = 'inset(' + [cy-size,width-cx-size,height-cy-size,cx-size].map(v => Math.max(0,v)+'px').join(' ') + ')';
     }
     const gateFit = Math.min(width/1920, height/1080);
