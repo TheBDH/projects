@@ -41,65 +41,119 @@
     };
 
     var steps = [
-      { kicker: K_IVY, kind: "placeholder",
-        body: "The University’s operating budget for FY 2026 was $1.9 billion. This was the second smallest operating budget in the Ivy League, larger than only Dartmouth. Brown has the third-smallest student body in the Ivy League." },
-      { kicker: K_IVY, kind: "placeholder",
-        body: "The largest budgets in the Ivy League belong to Harvard and Yale, which are respectively the second and fifth largest Ivy League schools by total enrollment. Columbia, which has the highest total enrollment of any Ivy League university, has the third smallest operating budget." },
+      {
+        kicker: K_IVY, kind: "placeholder",
+        body: "The University’s operating budget for FY 2026 was $1.9 billion. This was the second smallest operating budget in the Ivy League, larger than only Dartmouth. Brown has the third-smallest student body in the Ivy League."
+      },
+      {
+        kicker: K_IVY, kind: "placeholder",
+        body: "The largest budgets in the Ivy League belong to Harvard and Yale, which are respectively the second and fifth largest Ivy League schools by total enrollment. Columbia, which has the highest total enrollment of any Ivy League university, has the third smallest operating budget."
+      },
 
-      { kicker: K_ALLOC, kind: "placeholder",
-        body: "The largest share of Brown’s annual budget, about $800 million in 2026, is spent on salaries, wages and employee benefit pools. Just over half of that amount is devoted to “purchased services, supplies and general.”" },
-      { kicker: K_ALLOC, kind: "placeholder",
-        body: "Graduate student support and utilities, occupation, interest and depreciation make up the remaining parts of yearly spending." },
-      { kicker: K_ALLOC, kind: "placeholder",
-        body: "$1.4 billion of Brown’s projected operating budget of $1.95 billion is earmarked for education & general and auxiliary enterprises. The rest is divided by individual schools and purposes like biology and medicine, public health and engineering. The most recent report from the University Resources Committee projected a $73.9 million deficit in the education & general sector." },
-      { kicker: K_ALLOC, kind: "placeholder",
-        body: "“Brown has a robust multi-year financial plan that projected the deficit for this year as well as deficits for at least two more fiscal years,” wrote University Spokesperson Brian Clark in an email to The Herald. “The result described in our Fiscal Year 2026 annual financial report was not unexpected, especially as we contended with challenges that included (among others) financial impacts related to the federal landscape, a pause in federal reimbursements of NIH grants that was in place when the year began and more than $20 million in unplanned expenses related to the Dec. 13 tragedy.”" },
-      { kicker: K_ALLOC, kind: "placeholder",
-        body: "Estimates included in May’s FY27 budget include an additional $15 million in expenses related to Dec. 13 for the current fiscal year." },
+      {
+        kicker: K_ALLOC, kind: "placeholder",
+        body: "The largest share of Brown’s annual budget, about $800 million in 2026, is spent on salaries, wages and employee benefit pools. Just over half of that amount is devoted to “purchased services, supplies and general.”"
+      },
+      {
+        kicker: K_ALLOC, kind: "placeholder",
+        body: "Graduate student support and utilities, occupation, interest and depreciation make up the remaining parts of yearly spending."
+      },
+      {
+        kicker: K_ALLOC, kind: "placeholder",
+        body: "$1.4 billion of Brown’s projected operating budget of $1.95 billion is earmarked for education & general and auxiliary enterprises. The rest is divided by individual schools and purposes like biology and medicine, public health and engineering. The most recent report from the University Resources Committee projected a $73.9 million deficit in the education & general sector."
+      },
+      {
+        kicker: K_ALLOC, kind: "placeholder",
+        body: "“Brown has a robust multi-year financial plan that projected the deficit for this year as well as deficits for at least two more fiscal years,” wrote University Spokesperson Brian Clark in an email to The Herald. “The result described in our Fiscal Year 2026 annual financial report was not unexpected, especially as we contended with challenges that included (among others) financial impacts related to the federal landscape, a pause in federal reimbursements of NIH grants that was in place when the year began and more than $20 million in unplanned expenses related to the Dec. 13 tragedy.”"
+      },
+      {
+        kicker: K_ALLOC, kind: "placeholder",
+        body: "Estimates included in May’s FY27 budget include an additional $15 million in expenses related to Dec. 13 for the current fiscal year."
+      },
 
-      { kicker: K_REV, kind: "placeholder",
-        body: "The revenue that Brown brings in each year comes from various sources including grants, community contributions and drawing from the endowment." },
-      { kicker: K_REV, kind: "placeholder",
-        body: "The University’s endowment is an increasing share of the operating revenue, with the percentage rising each year since 2022. Conversely, less and less of Brown’s operating revenue is coming from tuition, with the percentage falling each year since 2022." },
+      {
+        kicker: K_REV, kind: "placeholder",
+        body: "The revenue that Brown brings in each year comes from various sources including grants, community contributions and drawing from the endowment."
+      },
+      {
+        kicker: K_REV, kind: "placeholder",
+        body: "The University’s endowment is an increasing share of the operating revenue, with the percentage rising each year since 2022. Conversely, less and less of Brown’s operating revenue is coming from tuition, with the percentage falling each year since 2022."
+      },
 
-      { kicker: K_AID, kind: "placeholder",
-        body: "An important expenditure in Brown’s budget is for student financial aid. In FY 2027, the University has budgeted for $238 million in undergraduate aid and $243 million in graduate aid. This is consistent with previous years, in which graduate students received slightly more aid than undergraduates. Brown has more than twice as many undergraduates as graduate students." },
-      { kicker: K_AID, kind: "placeholder",
-        body: "Financial aid has remained steady at about 26% of Brown’s budget over the last five years. The University meets 100% of students’ demonstrated financial need without including loans in aid packages." },
-      { kicker: K_AID, kind: "placeholder",
-        body: "According to Brown’s financial aid website, 51% of the class of 2030 received need-based financial aid, and the minimum scholarship commitment for most families with less than $125,000 in annual income is $74,568." },
-      { kicker: K_AID, kind: "placeholder",
-        body: "The class of 2029 wasis the first for which the University wasis need-blind withas far as financial aid for international students, due to an initial $120 million in raised funds, according to Clark. The University is currently working to raise an additional $100 million to make the initiative permanent." },
-      { kicker: K_AID, kind: "placeholder",
-        body: "“The funds provided via these endowed gifts are already proving instrumental in enabling the financial aid dollars required to support international students in the same way we have supported domestic undergraduates through need-blind admission since 2003,” Clark wrote in an email to The Herald." },
-      { kicker: K_AID, kind: "placeholder",
-        body: "$25 million has also been budgeted for “other student aid” in FY 2027." },
+      {
+        kicker: K_AID, kind: "placeholder",
+        body: "An important expenditure in Brown’s budget is for student financial aid. In FY 2027, the University has budgeted for $238 million in undergraduate aid and $243 million in graduate aid. This is consistent with previous years, in which graduate students received slightly more aid than undergraduates. Brown has more than twice as many undergraduates as graduate students."
+      },
+      {
+        kicker: K_AID, kind: "placeholder",
+        body: "Financial aid has remained steady at about 26% of Brown’s budget over the last five years. The University meets 100% of students’ demonstrated financial need without including loans in aid packages."
+      },
+      {
+        kicker: K_AID, kind: "placeholder",
+        body: "According to Brown’s financial aid website, 51% of the class of 2030 received need-based financial aid, and the minimum scholarship commitment for most families with less than $125,000 in annual income is $74,568."
+      },
+      {
+        kicker: K_AID, kind: "placeholder",
+        body: "The class of 2029 wasis the first for which the University wasis need-blind withas far as financial aid for international students, due to an initial $120 million in raised funds, according to Clark. The University is currently working to raise an additional $100 million to make the initiative permanent."
+      },
+      {
+        kicker: K_AID, kind: "placeholder",
+        body: "“The funds provided via these endowed gifts are already proving instrumental in enabling the financial aid dollars required to support international students in the same way we have supported domestic undergraduates through need-blind admission since 2003,” Clark wrote in an email to The Herald."
+      },
+      {
+        kicker: K_AID, kind: "placeholder",
+        body: "$25 million has also been budgeted for “other student aid” in FY 2027."
+      },
 
-      { kicker: K_RESEARCH, kind: "placeholder",
-        body: "Brown is an R1 research university, classified by the Carnegie Classification of Institutions of Higher Education as having “very high (research) spending and doctorate production.” In 2025, the R1 tier was defined by having $50 million in total research spending and 70 research doctorates awarded annually." },
-      { kicker: K_RESEARCH, kind: "placeholder",
-        body: "Brown’s research is funded both internally and with the support of grants from state and federal governments, foundations and nonprofit organizations." },
+      {
+        kicker: K_RESEARCH, kind: "placeholder",
+        body: "Brown is an R1 research university, classified by the Carnegie Classification of Institutions of Higher Education as having “very high (research) spending and doctorate production.” In 2025, the R1 tier was defined by having $50 million in total research spending and 70 research doctorates awarded annually."
+      },
+      {
+        kicker: K_RESEARCH, kind: "placeholder",
+        body: "Brown’s research is funded both internally and with the support of grants from state and federal governments, foundations and nonprofit organizations."
+      },
 
-      { kicker: K_COMP, kind: "placeholder",
-        body: "As a significant amount of the budget goes to salaries, The Herald also looked into who at Brown makes the most money annually." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "Chief Investment Officer Jane Dietze has been the most compensated employee at Brown since 2021, and plans to leave the University on Dec. 31." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "Deputy Chief Investment Officer Joshua Kennedy ’97, the second highest paid Brown employee as of 2025, will fill the CIO role when Dietze leaves." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "“Considering the ground-breaking research and exceptional teaching that takes place at Brown, it is humbling to be among the most highly compensated people,” Dietze wrote in an email to The Herald." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "Employees of the Investment Office, who occupy four of the ten highest paid roles, are paid directly from the endowment and not the University’s operating budget. Kennedy and Dietze were the only employees making more than President Christina Paxson P’19 P’MD’20 as of 2025." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "“Pay for investment professionals is set by a competitive market, and attracting and retaining a top-tier team means paying within the bounds that market sets,” Dietze explained." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "Salaries of senior administrators are set by the Corporation’s Committee on Senior Administration, which consists of the Corporation’s chancellor, vice chancellor, secretary and treasurer. “The committee reviews and sets compensation annually, considering data from surveys reflecting industry standards for senior administrators, Brown’s financial position, and the responsibilities and performance of the individual leader,” according to Clark." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "The authority to establish and adjust compensation, perquisites and benefits for senior administrators rests with the Corporation of Brown University’s Committee on Senior Administration, which consists of the Corporation’s chancellor, vice chancellor, secretary and treasurer. Among the individuals whose compensation is reviewed annually through the committee’s process are the president; senior administrators who hold significant influence over University affairs; individuals with ultimate responsibility for managing Brown finances; and generally, individuals who report to the president, serve on the president’s cabinet or whose annual salary is in excess of $300,000." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "Ultimately, the committee ensures that compensation for the president and other senior administrators adheres to all IRS requirements; is based on market data and industry standards; enables Brown to attract, reward and retain effective leaders; aligns with the resources of the University; and is fair, reasonable and equitable. Corporation protocols outline a detailed process for the committee’s review and approval of compensation packages. In addition to the committee members, the process includes consultation with the employee’s supervisor and colleagues with expertise in planning and policy, human resources, compensation and financial management." },
-      { kicker: K_COMP, kind: "placeholder",
-        body: "Compensation for senior administrators is generally market- and performance-driven and based on industry standards to provide a competitive combination of salary and benefits that recognize an individual’s portfolio of responsibilities, sustained performance and, to some extent, length of employment. The committee reviews and sets compensation annually, considering data from surveys reflecting industry standards for senior administrators, Brown’s financial position, and the responsibilities and performance of the individual leader." }
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "As a significant amount of the budget goes to salaries, The Herald also looked into who at Brown makes the most money annually."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "Chief Investment Officer Jane Dietze has been the most compensated employee at Brown since 2021, and plans to leave the University on Dec. 31."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "Deputy Chief Investment Officer Joshua Kennedy ’97, the second highest paid Brown employee as of 2025, will fill the CIO role when Dietze leaves."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "“Considering the ground-breaking research and exceptional teaching that takes place at Brown, it is humbling to be among the most highly compensated people,” Dietze wrote in an email to The Herald."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "Employees of the Investment Office, who occupy four of the ten highest paid roles, are paid directly from the endowment and not the University’s operating budget. Kennedy and Dietze were the only employees making more than President Christina Paxson P’19 P’MD’20 as of 2025."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "“Pay for investment professionals is set by a competitive market, and attracting and retaining a top-tier team means paying within the bounds that market sets,” Dietze explained."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "Salaries of senior administrators are set by the Corporation’s Committee on Senior Administration, which consists of the Corporation’s chancellor, vice chancellor, secretary and treasurer. “The committee reviews and sets compensation annually, considering data from surveys reflecting industry standards for senior administrators, Brown’s financial position, and the responsibilities and performance of the individual leader,” according to Clark."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "The authority to establish and adjust compensation, perquisites and benefits for senior administrators rests with the Corporation of Brown University’s Committee on Senior Administration, which consists of the Corporation’s chancellor, vice chancellor, secretary and treasurer. Among the individuals whose compensation is reviewed annually through the committee’s process are the president; senior administrators who hold significant influence over University affairs; individuals with ultimate responsibility for managing Brown finances; and generally, individuals who report to the president, serve on the president’s cabinet or whose annual salary is in excess of $300,000."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "Ultimately, the committee ensures that compensation for the president and other senior administrators adheres to all IRS requirements; is based on market data and industry standards; enables Brown to attract, reward and retain effective leaders; aligns with the resources of the University; and is fair, reasonable and equitable. Corporation protocols outline a detailed process for the committee’s review and approval of compensation packages. In addition to the committee members, the process includes consultation with the employee’s supervisor and colleagues with expertise in planning and policy, human resources, compensation and financial management."
+      },
+      {
+        kicker: K_COMP, kind: "placeholder",
+        body: "Compensation for senior administrators is generally market- and performance-driven and based on industry standards to provide a competitive combination of salary and benefits that recognize an individual’s portfolio of responsibilities, sustained performance and, to some extent, length of employment. The committee reviews and sets compensation annually, considering data from surveys reflecting industry standards for senior administrators, Brown’s financial position, and the responsibilities and performance of the individual leader."
+      }
     ];
 
     steps.forEach(function (s) {
@@ -114,7 +168,7 @@
   }
 
   var IVY_RAW = [["Harvard", 6.7], ["Yale", 6.13], ["Penn", 4.9], ["Cornell", 3.5],
-    ["Princeton", 3.34], ["Columbia", 3.0], ["Brown", 1.9], ["Dartmouth", 1.6]];
+  ["Princeton", 3.34], ["Columbia", 3.0], ["Brown", 1.9], ["Dartmouth", 1.6]];
 
   var DIVISIONS = ["Education & General", "Biology & Medicine", "Public Health", "Engineering", "Pre-College", "Professional Studies"];
   var TYPES = ["Salaries & benefits", "Services & supplies", "Facilities & depreciation", "Grad student support"];
@@ -211,36 +265,23 @@
   var bubbleEls = [];
   var panelEls = [];
 
+  var sections = defs.reduce(function (acc, s) {
+    if (s.kicker && acc.indexOf(s.kicker) === -1) acc.push(s.kicker);
+    return acc;
+  }, []);
+
   function buildSteps() {
     defs.forEach(function (s, i) {
-      var step = document.createElement("div");
-      step.className = "step";
-      step.setAttribute("data-step", i);
-
-      var card = document.createElement("button");
-      card.className = "card";
-      card.type = "button";
-
-      var num = (i + 1 < 10 ? "0" : "") + (i + 1);
-      var label = document.createElement("span");
-      label.className = "step-label";
-      label.textContent = s.kicker ? num + " · " + s.kicker : num;
-
-      var body = document.createElement("span");
-      body.className = "step-body";
-      body.textContent = s.body;
-
-      card.appendChild(label);
-      card.appendChild(body);
-      card.addEventListener("click", function () { setActive(i); });
-
-      step.appendChild(card);
-      stepsEl.appendChild(step);
+      var p = document.createElement("p");
+      p.className = "step-body";
+      p.setAttribute("data-step", i);
+      p.textContent = s.body;
+      stepsEl.appendChild(p);
     });
   }
 
   function buildDots() {
-    defs.forEach(function () {
+    sections.forEach(function () {
       var dot = document.createElement("span");
       dotsEl.appendChild(dot);
     });
@@ -377,8 +418,9 @@
   }
 
   function renderPanel(i) {
+    var sectionIndex = sections.indexOf(defs[i].kicker);
     Array.prototype.forEach.call(dotsEl.children, function (dot, j) {
-      dot.classList.toggle("active", j === i);
+      dot.classList.toggle("active", j === sectionIndex);
     });
 
     panelEls.forEach(function (box, j) {
@@ -389,9 +431,6 @@
   function setActive(i) {
     if (i === active) return;
     active = i;
-    Array.prototype.forEach.call(stepsEl.children, function (step, j) {
-      step.classList.toggle("active", j === i);
-    });
     renderPanel(i);
   }
 
@@ -416,7 +455,6 @@
   buildSteps();
   buildDots();
   buildPanels();
-  stepsEl.children[0].classList.add("active");
   renderPanel(0);
   document.addEventListener("scroll", onScroll, true);
 
