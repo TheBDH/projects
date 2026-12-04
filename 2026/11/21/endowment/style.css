@@ -71,7 +71,7 @@ a {
   background-image: url("assets/hero-photo.webp");
   background-size: cover;
   background-position: center;
-  transform: scaleX(-1);
+  transform: scaeb leX(-1);
   opacity: var(--side-opacity);
 }
 
