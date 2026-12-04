@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Breaking Down Brown's Budget · The Brown Daily Herald</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css" type="text/css" />
+</head>
+<body>
+
+  <div class="intro-screen">
+    <header class="hero">
+      <img class="masthead" src="./assets/herald-masthead.png" alt="The Brown Daily Herald" />
+      <h1>Breaking Down Brown&rsquo;s Budget</h1>
+      <p class="dek">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      <div class="byline"><span class="byline-name">By [Byline]</span><span>[Date]</span></div>
+    </header>
+
+    <section class="lede">
+      <p>The University&rsquo;s annual operating budget is recommended by the University Resources Committee and must be approved by the Corporation &mdash; Brown&rsquo;s highest governing body. The budget determines how Brown will spend its money on University issues like financial aid, student support and salaries.</p>
+      <p>In May, the Corporation approved the operating budget for Fiscal Year 2027, which began on July 1. The Herald&rsquo;s data desk team analyzed the University&rsquo;s budget, how it is allocated and how it is spent.</p>
+    </section>
+  </div>
+
+  <div class="story">
+    <div class="steps" id="steps">
+      <!-- step cards are rendered by script.js from stepDefs(), to keep text and chart state in one place -->
+    </div>
+
+    <aside class="panel">
+      <div class="chart-stage" id="chartStage">
+        <!-- one chart container per step, built by script.js from stepDefs() -->
+      </div>
+
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </aside>
+  </div>
+
+  <footer>
+    <strong>About the data</strong>
+    <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</span>
+  </footer>
+
+  <script type="text/javascript">
+  /* single shared listener: Datawrapper iframes post their rendered height so we can size them without scrollbars */
+  (function () {
+    window.addEventListener("message", function (e) {
+      if (e.data["datawrapper-height"] !== undefined) {
+        var iframes = document.querySelectorAll("iframe");
+        for (var n in e.data["datawrapper-height"]) {
+          for (var i = 0; i < iframes.length; i++) {
+            if (iframes[i].contentWindow === e.source) {
+              iframes[i].style.height = e.data["datawrapper-height"][n] + "px";
+            }
+          }
+        }
+      }
+    });
+  })();
+  </script>
+  <script src="./script.js"></script>
+</body>
+</html>
