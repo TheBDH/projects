@@ -44,15 +44,64 @@ a {
 }
 
 .hero__photo {
+  /* opening screen: photo row takes 70% of the viewport, the band the other 30% */
+  position: relative;
+  height: 70vh;
   line-height: 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  /* plain white behind the faded side copies, so no brown tint shows through */
+  background: #fff;
+  /* opacity of the mirrored side copies; the center image's edges fade down to this */
+  --side-opacity: 0.95;
+}
+
+/* mirrored copies of the photo on each side of the centered image, at 30% opacity.
+   Each copy is the full photo width, butted against the center image and flipped,
+   so its edge mirrors the center image's edge. */
+.hero__photo::before,
+.hero__photo::after {
+  --photo-w: calc(70vh * 2000 / 1429); /* hero photo is 2000×1429 */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--photo-w);
+  background-image: url("assets/hero-photo.webp");
+  background-size: cover;
+  background-position: center;
+  transform: scaleX(-1);
+  opacity: var(--side-opacity);
+}
+
+.hero__photo::before {
+  right: calc(50% + var(--photo-w) / 2 - 2px); /* tuck 2px under the center image so no gap shows */
+}
+
+.hero__photo::after {
+  left: calc(50% + var(--photo-w) / 2 - 2px);
 }
 
 .hero__photo img {
+  position: relative;
+  z-index: 1;
   display: block;
-  /* show the whole image, uncropped, above the gradient band */
-  width: 100%;
-  height: auto;
-  /* crisp edge into the brown band — no fade, no blur */
+  /* shrunk to fit the 70vh row, uncropped */
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: cover;
+  /* fade the edges from 100% down to the side copies' opacity, so there's no hard line between them */
+  --fade: linear-gradient(
+    to right,
+    rgba(0, 0, 0, var(--side-opacity)) 0%,
+    #000 18%,
+    #000 82%,
+    rgba(0, 0, 0, var(--side-opacity)) 100%
+  );
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 
 .hero__band {
@@ -60,7 +109,9 @@ a {
   background: linear-gradient(to bottom, #423832 0%, rgba(206, 172, 152, 0.8) 118.4%);
   /* the gradient rectangle height */
   flex: 0 0 auto;
-  min-height: 10vh;
+  min-height: 30vh;
+  display: flex;
+  align-items: center;
   padding: 0.55rem var(--gutter) 0.7rem;
   margin-top: -2px;
 }
@@ -264,6 +315,8 @@ a {
 /* chart 3 sits on a dollar-bill background */
 .chart--bill {
   position: relative;
+  /* keep the content inside the white panel, clear of the bill's border */
+  padding: 2rem 2.2rem 1.9rem;
   color: #2b2320;
 }
 
@@ -282,6 +335,15 @@ a {
   opacity: 0.9;
 }
 
+/* white panel over the middle of the bill, so only its ornate border frames the chart */
+.chart--bill .bill-bg::after {
+  content: "";
+  position: absolute;
+  inset: 18px 20px;
+  background: #fff;
+  border-radius: 2px;
+}
+
 .chart--bill > *:not(.bill-bg) {
   position: relative;
   z-index: 1;
@@ -298,6 +360,17 @@ a {
 @media (max-width: 720px) {
   :root {
     --gutter: 1rem;
+  }
+
+  .hero__photo {
+    height: auto;
+  }
+
+  .hero__photo img {
+    width: 100%;
+    height: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .hero__inner {

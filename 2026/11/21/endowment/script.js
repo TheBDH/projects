@@ -27,6 +27,22 @@ function scale(v, min, max, p0, p1) {
    LINE CHART (single or multi series)
    ============================================================ */
 
+// split text into lines of at most maxChars characters, breaking at spaces
+function wrapWords(text, maxChars) {
+  const lines = [];
+  let cur = "";
+  text.split(" ").forEach((word) => {
+    if (cur && (cur + " " + word).length > maxChars) {
+      lines.push(cur);
+      cur = word;
+    } else {
+      cur = cur ? cur + " " + word : word;
+    }
+  });
+  if (cur) lines.push(cur);
+  return lines;
+}
+
 function lineChart(cfg) {
   const W = 660;
   const H = 300;
@@ -84,7 +100,16 @@ function lineChart(cfg) {
     // right-hand series label
     if (cfg.rightLabels) {
       const last = pts[pts.length - 1];
-      s += `<text class="series-label" x="${plotR + 8}" y="${(last[1] + 3.5).toFixed(1)}" style="fill:${ser.color}">${ser.label}</text>`;
+      // SVG text doesn't wrap, so break long labels into lines that fit the right margin
+      const lines = wrapWords(ser.label, 22);
+      const lineH = 13;
+      const x = plotR + 8;
+      const y0 = last[1] + 3.5 - ((lines.length - 1) * lineH) / 2; // center the block on the last point
+      s += `<text class="series-label" x="${x}" y="${y0.toFixed(1)}" style="fill:${ser.color}">`;
+      lines.forEach((ln, i) => {
+        s += `<tspan x="${x}" dy="${i === 0 ? 0 : lineH}">${ln}</tspan>`;
+      });
+      s += `</text>`;
     }
   });
 
@@ -180,88 +205,6 @@ function renderFigure(id, parts) {
   if (!fig) return;
   fig.innerHTML = parts.join("");
 }
-
-/* ---------- Chart 1: Brown's rate of return ---------- */
-
-const returnYears = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
-
-renderFigure("chart-return", [
-  `<figcaption class="chart__title">The University's rate of return settled around 20% after topping 50% and sinking to -4.6%</figcaption>`,
-  `<p class="chart__sub">Brown's rate of return from 2012 to 2026.</p>`,
-  lineChart({
-    years: returnYears,
-    yMin: -10,
-    yMax: 55,
-    yTicks: [-10, 0, 10, 20, 30, 40, 50],
-    rightLabels: true,
-    series: [
-      {
-        label: "Rate of return",
-        color: "#7fb1d4",
-        values: [9, 7, 11, 4, 1, 12, 11, 5, 12, 51.5, -4.6, 9, 12, 16, 20],
-      },
-    ],
-  }),
-  `<p class="chart__credit">Chart: Bellota Magla · Source: Brown News · Created with Datawrapper</p>`,
-]);
-
-/* ---------- Chart 2: Endowment payout share ---------- */
-
-const payoutYears = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
-
-renderFigure("chart-payout", [
-  `<figcaption class="chart__title">Endowment payout as a percentage of total revenue increased consistently in recent years</figcaption>`,
-  `<p class="chart__sub">The endowment's share of total operating revenue from fiscal year 2017–2026.</p>`,
-  lineChart({
-    years: payoutYears,
-    yMin: 10,
-    yMax: 26,
-    yTicks: [10, 15, 20, 25],
-    rightLabels: true,
-    series: [
-      {
-        label: "The endowment's share of total operating revenue",
-        color: "#8f2d3f",
-        area: true,
-        values: [16.2, 15.1, 15.0, 14.0, 13.6, 15.2, 18.4, 19.1, 23.2, 24.0],
-      },
-    ],
-  }),
-  `<p class="chart__note">All calculations were rounded to the nearest tenth with no intermediate rounding. The fiscal year ends on June 30.</p>`,
-  `<p class="chart__credit">Chart: Bellota Magla · Source: Brown University Financial Statements · Created with Datawrapper</p>`,
-]);
-
-/* ---------- Chart 3: Ivy League bars (on a dollar bill) ---------- */
-
-const ivySeries = [
-  { label: "Brown Return", color: "#4e3524" },
-  { label: "Harvard Return", color: "#a51c30" },
-  { label: "Yale Return", color: "#00356b" },
-  { label: "Dartmouth Return", color: "#00693e" },
-  { label: "Princeton Return", color: "#e77500" },
-];
-
-renderFigure("chart-ivy", [
-  `<div class="bill-bg" aria-hidden="true"></div>`,
-  `<figcaption class="chart__title">Brown's return rate most closely followed Dartmouth's, diverged most from Yale</figcaption>`,
-  `<p class="chart__sub">Rate of return on endowments from 2021–2026 across the Ivy League.</p>`,
-  legendHTML(ivySeries),
-  groupedBars({
-    series: ivySeries,
-    yMin: -8,
-    yMax: 55,
-    yTicks: [0, 20, 40],
-    labelSeries: [0],
-    groups: [
-      { label: "2021", values: [51.5, 33.6, 40.2, 46.9, 46.9] },
-      { label: "2023", values: [-4.6, 2.9, 1.8, 1.6, -1.5] },
-      { label: "2024", values: [6.8, 9.6, 5.7, 8.5, 3.9] },
-      { label: "2025", values: [11.3, 11.9, 14.9, 17.0, 12.8] },
-      { label: "2026", values: [25.2, 19.8, 20.5, 22.0, 18.0] },
-    ],
-  }),
-  `<p class="chart__credit">Chart: Alex Chen · Created with Datawrapper</p>`,
-]);
 
 /* ---------- Chart 4: S&P 500 vs Brown ---------- */
 
