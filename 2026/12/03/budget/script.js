@@ -37,11 +37,7 @@
     };
 
     var steps = [
-      {
-        kicker: K_ALLOC, kind: "placeholder",
-        body: "The largest share of Brown’s annual budget, about $800 million in FY26, is spent on salaries, wages and employee benefit pools. Just over half of that amount is devoted to “purchased services, supplies and general."
 
-      },
       {
         kicker: K_ALLOC, kind: "placeholder",
         body: "Graduate student support and utilities, occupation, interest and depreciation make up the remaining parts of yearly spending."
