@@ -1,0 +1,275 @@
+:root {
+  color-scheme: light;
+  --paper: #fcf7e5;
+  --ink: #141414;
+  --light-brown: #816648;
+  --dark-brown: #50351f;
+  --rule-brown: #997955;
+  --serif: "freight-text-pro", Georgia, "Times New Roman", serif;
+  --display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --page-edge: max(clamp(1.25rem, 4vw, 4.5rem), calc((100% - 94rem) / 2));
+  --label-height: clamp(2.8rem, 6svh, 3.75rem);
+  --stem-height: clamp(.85rem, 2.8svh, 1.9rem);
+  --reading-gap: clamp(.65rem, 2.4svh, 1.75rem);
+  --reading-top: 0px;
+  --entry-gap: clamp(1.75rem, 3.2vw, 3.25rem);
+  --stroke: 2px;
+  --drop: 220ms;
+  --draw: 420ms;
+  --retract: 160ms;
+  --rise: 220ms;
+  --dissolve: 380ms;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+}
+a { color: inherit; }
+a:focus-visible {
+  outline: 2px solid var(--dark-brown);
+  outline-offset: 3px;
+}
+.visually-hidden, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus {
+  position: fixed;
+  z-index: 20;
+  top: .5rem;
+  left: .5rem;
+  padding: .6rem 1rem;
+  background: var(--paper);
+}
+
+/* The links, their stems and the rule share one horizontally scrolling track. */
+.has-timeline {
+  --reading-top: calc(var(--label-height) + var(--stem-height) + var(--reading-gap));
+}
+.month-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-bottom: var(--reading-gap);
+  background: var(--paper);
+}
+.month-scroll {
+  max-width: 104rem;
+  margin-inline: auto;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.month-scroll::-webkit-scrollbar { display: none; }
+.month-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--month-count), minmax(0, 1fr));
+  min-width: calc(var(--month-count) * 4.85rem);
+  height: calc(var(--label-height) + var(--stem-height));
+}
+.month-track::before {
+  content: "";
+  position: absolute;
+  inset-inline: calc(50% / var(--month-count));
+  bottom: 0;
+  height: var(--stroke);
+  background: var(--rule-brown);
+  transform: scaleX(0);
+  transform-origin: var(--rule-origin, left) center;
+}
+.month-track.is-live::before {
+  transform: scaleX(1);
+  transition: transform var(--draw) ease-in-out var(--drop);
+}
+.month-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0 .25rem var(--stem-height);
+  font-size: clamp(1.0625rem, 1.6vw, 1.45rem);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--light-brown);
+}
+.month-link:focus-visible { outline-offset: -4px; }
+@media (hover: hover) {
+  .month-link:hover { color: var(--dark-brown); }
+}
+.month-link[aria-current] {
+  font-weight: 700;
+  color: var(--dark-brown);
+}
+.month-link::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - var(--stroke) / 2);
+  bottom: 0;
+  width: var(--stroke);
+  height: calc(var(--stem-height) + (var(--label-height) - 1em) / 2 - .18em);
+  background: var(--dark-brown);
+  transform: scaleY(0);
+  transform-origin: center bottom;
+}
+.is-live .month-link::after {
+  transition: transform var(--retract) ease-in;
+}
+.is-live .month-link[aria-current]::after {
+  transform: scaleY(1);
+  transition: transform var(--rise) ease-out var(--retract);
+}
+.is-live .month-link.from-opening[aria-current]::after {
+  transform-origin: center top;
+  transition: transform var(--drop) ease-in;
+}
+
+.opening { padding-inline: var(--page-edge); }
+.title-block {
+  padding-block: clamp(1.5rem, calc(28svh - var(--reading-top) - 2.4rem), 13rem)
+                 clamp(1.5rem, 3svh, 2.75rem);
+  text-align: center;
+}
+.masthead {
+  display: block;
+  width: clamp(12rem, 20vw, 17.5rem);
+  margin: 0 auto clamp(1rem, 2.5svh, 1.75rem);
+}
+.masthead img, .month-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+h1 {
+  margin: 0 auto;
+  font: 500 clamp(3.15rem, 6.6vw, 7.1rem)/1.04 var(--display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  scroll-margin-top: var(--reading-top);
+}
+.byline {
+  margin: clamp(.9rem, 2.2svh, 1.55rem) auto 0;
+  font-size: clamp(1rem, 1.24vw, 1.125rem);
+  line-height: 1.35;
+  font-style: italic;
+  text-wrap: balance;
+}
+.introduction, .entry-copy {
+  font-size: clamp(1.125rem, 1.38vw, 1.3125rem);
+  line-height: 1.48;
+  overflow-wrap: break-word;
+}
+.introduction {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-bottom: clamp(1.5rem, 3svh, 2.25rem);
+  font-size: clamp(1.125rem, 1.25vw, 1.21rem);
+  line-height: 1.46;
+}
+.introduction p, .entry-copy p { margin: 0; }
+.introduction p + p, .entry-copy p + p { margin-top: .8em; }
+.introduction a, .entry-copy a {
+  text-underline-offset: .14em;
+  text-decoration-thickness: 1px;
+}
+
+.timeline {
+  margin-inline: var(--page-edge);
+  --photo-width: min(35.5vw, 35.5rem, calc((100svh - var(--reading-top) - 5rem) * var(--photo-ratio, 1.5)));
+}
+.month {
+  position: relative;
+  max-width: 43rem;
+  margin-inline: auto;
+  scroll-margin-top: var(--reading-top);
+}
+.month:focus, #headline:focus { outline: none; }
+.month.is-last { min-height: calc(100dvh - var(--reading-top)); }
+.month-photo { margin: 0 0 1.2rem; }
+.photo-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  background: #eae1c9;
+  font-size: 1.125rem;
+  font-style: italic;
+}
+.month-photo figcaption {
+  margin-top: .55rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.credit:not(:empty) {
+  display: block;
+  margin-top: .25rem;
+  font: .8125rem/1.4 Arial, sans-serif;
+}
+.entry-date {
+  position: sticky;
+  top: var(--reading-top);
+  z-index: 1;
+  margin: 0;
+  padding-bottom: .45rem;
+  background: var(--paper);
+  font-size: clamp(1.125rem, 1.5vw, 1.45rem);
+  line-height: 1.25;
+}
+.entry-copy { padding-bottom: var(--entry-gap); }
+
+/* Keep exactly one figure in the article per month. On wide screens each one
+   occupies the same fixed column, regardless of its section's text length. */
+@media (min-width: 56rem) and (orientation: landscape) {
+  .title-block {
+    padding-top: clamp(1.5rem, calc(60svh - var(--reading-top) - 21rem), 13rem);
+  }
+  .has-timeline .month { max-width: none; }
+  .has-timeline .entry {
+    display: grid;
+    grid-template-columns: clamp(7.5rem, 12vw, 12rem) minmax(0, 1fr);
+    column-gap: clamp(1rem, 2vw, 2.25rem);
+    align-items: start;
+    margin-inline-end: calc(var(--photo-width) + clamp(2rem, 4.4vw, 5rem));
+  }
+  .has-timeline .entry-copy { max-width: 66ch; }
+  .has-timeline .month-photo {
+    position: fixed;
+    inset-block-start: var(--reading-top);
+    inset-inline-end: var(--page-edge);
+    width: var(--photo-width);
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .has-timeline .is-outgoing > .month-photo {
+    transition: opacity var(--dissolve) ease, visibility 0s linear var(--dissolve);
+  }
+  .has-timeline .is-current > .month-photo {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--dissolve) ease;
+  }
+  .has-timeline .from-opening.is-current > .month-photo {
+    transition-delay: var(--drop);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --drop: 0s;
+    --draw: 0s;
+    --retract: 0s;
+    --rise: 0s;
+    --dissolve: 0s;
+  }
+}

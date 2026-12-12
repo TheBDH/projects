@@ -1,0 +1,149 @@
+/* The comparison cards and their full articles use the same palette. */
+[data-sample] {
+  --light-brown: #70505c;
+  --dark-brown: #591d33;
+  --rule-brown: var(--dark-brown);
+}
+[data-sample="navy"] {
+  color-scheme: dark;
+  --paper: #142237;
+  --ink: #fff;
+  --track-paper: #d9dfe5;
+  --photo-mat: #25354a;
+  --masthead-filter: brightness(0) invert(1);
+}
+[data-sample="cool-brown"] {
+  color-scheme: dark;
+  --paper: #3b3232;
+  --ink: #fff;
+  --track-paper: #ded8d7;
+  --photo-mat: #4b4142;
+  --masthead-filter: brightness(0) invert(1);
+}
+[data-sample="cool-beige"] {
+  color-scheme: light;
+  --paper: #e9e6df;
+  --ink: #111;
+  --track-paper: var(--paper);
+  --photo-mat: #d8d4cd;
+}
+
+:root[data-sample] .month-nav {
+  padding-bottom: 0;
+  border-bottom: var(--reading-gap) solid var(--paper);
+  background: var(--track-paper);
+}
+:root[data-sample] .month-track { min-width: calc(var(--month-count) * 6rem); }
+:root[data-sample] .masthead img { filter: var(--masthead-filter, none); }
+:root[data-sample] .photo-placeholder { background: var(--photo-mat); }
+:root[data-sample] a:focus-visible, .sample-index a:focus-visible { outline-color: currentColor; }
+:root[data-sample] .title-block { padding-top: clamp(1.5rem, 3.8svh, 3rem); }
+
+.archive-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.archive-photo figcaption {
+  margin-top: .45rem;
+  font-size: .975rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.archive-credit {
+  display: block;
+  width: fit-content;
+  margin-top: .15rem;
+  font: .8125rem/1.4 Arial, sans-serif;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15em;
+}
+.opening-photo {
+  width: min(100%, 40rem, 60svh);
+  margin: 0 auto;
+}
+.closing-photo {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0 var(--page-edge) clamp(2rem, 6svh, 4rem);
+  background: var(--paper);
+  scroll-margin-top: var(--reading-top);
+}
+.closing-photo img, .closing-photo figcaption {
+  width: min(100%, 62rem);
+  margin-inline: auto;
+}
+.closing-photo:focus { outline: none; }
+@media (min-width: 56rem) and (orientation: landscape) {
+  /* The final frame covers the pinned monthly photo as the reader leaves the
+     last entry. Allow enough scroll to land on even a short final month. */
+  :root[data-sample] .month.is-last { min-height: 0; }
+  .closing-photo {
+    display: grid;
+    align-content: center;
+    min-height: calc(100dvh - var(--reading-top));
+    padding-block: 1rem 2rem;
+  }
+  .closing-photo img, .closing-photo figcaption {
+    width: min(100%, 62rem, max(16rem, calc((100svh - var(--reading-top) - 7rem) * 1.49)));
+  }
+}
+
+.sample-index {
+  background: #f8f7f4;
+  color: #201c1c;
+}
+.sample-index main {
+  width: min(78rem, calc(100% - 2.5rem));
+  margin: clamp(2.5rem, 8vw, 7rem) auto;
+}
+.sample-index header img {
+  display: block;
+  width: 14rem;
+  height: auto;
+  margin-bottom: 1.5rem;
+}
+.sample-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
+  margin-bottom: 2rem;
+}
+.sample-heading h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+}
+.sample-index a {
+  text-underline-offset: .18em;
+  text-decoration-thickness: 1px;
+}
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem;
+}
+.sample-card {
+  padding: clamp(1.25rem, 2.5vw, 2.25rem);
+  background: var(--paper);
+  color: var(--ink);
+}
+.sample-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sample-card h2 {
+  margin: 1.25rem 0 .85rem;
+  font: 500 clamp(1.65rem, 2.5vw, 2.25rem)/1.1 var(--display);
+  letter-spacing: -.035em;
+}
+.sample-card nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+  font-size: 1.0625rem;
+}
+.sample-card nav a { padding-block: .45rem; }
