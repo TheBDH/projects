@@ -1,96 +1,48 @@
-/* The comparison cards and their full articles use the same palette. */
-[data-sample] {
-  --light-brown: #70505c;
-  --dark-brown: #591d33;
-  --rule-brown: var(--dark-brown);
+/* The article and cool brown preview share the default palette. */
+[data-sample="navy"], [data-sample="cool-beige"] {
+  --month-muted: #70505c;
+  --month-active: #591d33;
+  --rule-color: #591d33;
 }
 [data-sample="navy"] {
-  color-scheme: dark;
   --paper: #142237;
-  --ink: #fff;
-  --track-paper: #d9dfe5;
   --photo-mat: #25354a;
-  --masthead-filter: brightness(0) invert(1);
 }
-[data-sample="cool-brown"] {
-  color-scheme: dark;
-  --paper: #3b3232;
-  --ink: #fff;
-  --track-paper: #ded8d7;
-  --photo-mat: #4b4142;
-  --masthead-filter: brightness(0) invert(1);
+:root[data-sample="navy"] .month-nav {
+  background: linear-gradient(to top, var(--paper) var(--reading-gap), #d9dfe5 var(--reading-gap));
 }
 [data-sample="cool-beige"] {
   color-scheme: light;
   --paper: #e9e6df;
   --ink: #111;
-  --track-paper: var(--paper);
   --photo-mat: #d8d4cd;
+  --masthead-filter: none;
 }
-
-:root[data-sample] .month-nav {
-  padding-bottom: 0;
-  border-bottom: var(--reading-gap) solid var(--paper);
-  background: var(--track-paper);
+[data-sample="original"] {
+  color-scheme: light;
+  --paper: #fcf7e5;
+  --ink: #141414;
+  --month-muted: #816648;
+  --month-active: #50351f;
+  --rule-color: #997955;
+  --stem-color: #50351f;
+  --photo-mat: #eae1c9;
+  --masthead-filter: none;
 }
-:root[data-sample] .month-track { min-width: calc(var(--month-count) * 6rem); }
-:root[data-sample] .masthead img { filter: var(--masthead-filter, none); }
-:root[data-sample] .photo-placeholder { background: var(--photo-mat); }
-:root[data-sample] a:focus-visible, .sample-index a:focus-visible { outline-color: currentColor; }
-:root[data-sample] .title-block { padding-top: clamp(1.5rem, 3.8svh, 3rem); }
-
-.archive-photo img {
-  display: block;
-  width: 100%;
-  height: auto;
+[data-sample="original"] .archive-photo { display: none; }
+[data-sample="original"] .month-track { min-width: calc(var(--month-count) * 4.85rem); }
+[data-sample="original"] .title-block {
+  padding-top: clamp(1.5rem, calc(28svh - var(--reading-top) - 2.4rem), 13rem);
 }
-.archive-photo figcaption {
-  margin-top: .45rem;
-  font-size: .975rem;
-  line-height: 1.35;
-  text-align: left;
-}
-.archive-credit {
-  display: block;
-  width: fit-content;
-  margin-top: .15rem;
-  font: .8125rem/1.4 Arial, sans-serif;
-  text-decoration-thickness: 1px;
-  text-underline-offset: .15em;
-}
-.opening-photo {
-  width: min(100%, 40rem, 60svh);
-  margin: 0 auto;
-}
-.closing-photo {
-  position: relative;
-  z-index: 2;
-  margin: 0;
-  padding: 0 var(--page-edge) clamp(2rem, 6svh, 4rem);
-  background: var(--paper);
-  scroll-margin-top: var(--reading-top);
-}
-.closing-photo img, .closing-photo figcaption {
-  width: min(100%, 62rem);
-  margin-inline: auto;
-}
-.closing-photo:focus { outline: none; }
 @media (min-width: 56rem) and (orientation: landscape) {
-  /* The final frame covers the pinned monthly photo as the reader leaves the
-     last entry. Allow enough scroll to land on even a short final month. */
-  :root[data-sample] .month.is-last { min-height: 0; }
-  .closing-photo {
-    display: grid;
-    align-content: center;
-    min-height: calc(100dvh - var(--reading-top));
-    padding-block: 1rem 2rem;
+  [data-sample="original"] .title-block {
+    padding-top: clamp(1.5rem, calc(60svh - var(--reading-top) - 21rem), 13rem);
   }
-  .closing-photo img, .closing-photo figcaption {
-    width: min(100%, 62rem, max(16rem, calc((100svh - var(--reading-top) - 7rem) * 1.49)));
-  }
+  [data-sample="original"] .month.is-last { min-height: calc(100dvh - var(--reading-top)); }
 }
 
 .sample-index {
+  color-scheme: light;
   background: #f8f7f4;
   color: #201c1c;
 }

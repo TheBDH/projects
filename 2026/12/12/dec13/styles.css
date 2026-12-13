@@ -1,10 +1,12 @@
 :root {
-  color-scheme: light;
-  --paper: #fcf7e5;
-  --ink: #141414;
-  --light-brown: #816648;
-  --dark-brown: #50351f;
-  --rule-brown: #997955;
+  color-scheme: dark;
+  --paper: #3b3232;
+  --ink: #fff;
+  --month-muted: #d5bdc0;
+  --month-active: #fff;
+  --rule-color: #c78998;
+  --photo-mat: #4b4142;
+  --masthead-filter: brightness(0) invert(1);
   --serif: "freight-text-pro", Georgia, "Times New Roman", serif;
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --page-edge: max(clamp(1.25rem, 4vw, 4.5rem), calc((100% - 94rem) / 2));
@@ -29,8 +31,9 @@ body {
   font-family: var(--serif);
 }
 a { color: inherit; }
+#status, noscript p { margin: 3rem var(--page-edge); text-align: center; }
 a:focus-visible {
-  outline: 2px solid var(--dark-brown);
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 .visually-hidden, .skip-link:not(:focus) {
@@ -60,8 +63,17 @@ a:focus-visible {
   position: sticky;
   top: 0;
   z-index: 10;
-  padding-bottom: var(--reading-gap);
+  height: var(--reading-top);
   background: var(--paper);
+}
+/* Overlap the pinned date so fractional screen scaling can't expose the copy. */
+.month-nav::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: var(--reading-gap);
+  background: var(--paper);
+  pointer-events: none;
 }
 .month-scroll {
   max-width: 104rem;
@@ -75,7 +87,7 @@ a:focus-visible {
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--month-count), minmax(0, 1fr));
-  min-width: calc(var(--month-count) * 4.85rem);
+  min-width: calc(var(--month-count) * 6rem);
   height: calc(var(--label-height) + var(--stem-height));
 }
 .month-track::before {
@@ -84,7 +96,7 @@ a:focus-visible {
   inset-inline: calc(50% / var(--month-count));
   bottom: 0;
   height: var(--stroke);
-  background: var(--rule-brown);
+  background: var(--rule-color);
   transform: scaleX(0);
   transform-origin: var(--rule-origin, left) center;
 }
@@ -101,15 +113,15 @@ a:focus-visible {
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
-  color: var(--light-brown);
+  color: var(--month-muted);
 }
 .month-link:focus-visible { outline-offset: -4px; }
 @media (hover: hover) {
-  .month-link:hover { color: var(--dark-brown); }
+  .month-link:hover { color: var(--month-active); }
 }
 .month-link[aria-current] {
   font-weight: 700;
-  color: var(--dark-brown);
+  color: var(--month-active);
 }
 .month-link::after {
   content: "";
@@ -118,7 +130,7 @@ a:focus-visible {
   bottom: 0;
   width: var(--stroke);
   height: calc(var(--stem-height) + (var(--label-height) - 1em) / 2 - .18em);
-  background: var(--dark-brown);
+  background: var(--stem-color, var(--rule-color));
   transform: scaleY(0);
   transform-origin: center bottom;
 }
@@ -134,10 +146,12 @@ a:focus-visible {
   transition: transform var(--drop) ease-in;
 }
 
-.opening { padding-inline: var(--page-edge); }
+.opening {
+  padding-inline: var(--page-edge);
+  padding-bottom: calc(var(--stem-height) + var(--reading-gap));
+}
 .title-block {
-  padding-block: clamp(1.5rem, calc(28svh - var(--reading-top) - 2.4rem), 13rem)
-                 clamp(1.5rem, 3svh, 2.75rem);
+  padding-block: clamp(1.5rem, 3.8svh, 3rem) clamp(1.5rem, 3svh, 2.75rem);
   text-align: center;
 }
 .masthead {
@@ -145,7 +159,8 @@ a:focus-visible {
   width: clamp(12rem, 20vw, 17.5rem);
   margin: 0 auto clamp(1rem, 2.5svh, 1.75rem);
 }
-.masthead img, .month-photo img {
+.masthead img { filter: var(--masthead-filter); }
+.masthead img, .month-photo img, .archive-photo img {
   display: block;
   width: 100%;
   height: auto;
@@ -155,7 +170,7 @@ h1 {
   font: 500 clamp(3.15rem, 6.6vw, 7.1rem)/1.04 var(--display);
   letter-spacing: -.045em;
   text-wrap: balance;
-  scroll-margin-top: var(--reading-top);
+  scroll-margin-top: var(--reading-gap);
 }
 .byline {
   margin: clamp(.9rem, 2.2svh, 1.55rem) auto 0;
@@ -169,14 +184,15 @@ h1 {
   line-height: 1.48;
   overflow-wrap: break-word;
 }
-.introduction {
+.introduction, .opening-photo {
   max-width: 46rem;
   margin: 0 auto;
-  padding-bottom: clamp(1.5rem, 3svh, 2.25rem);
+}
+.introduction {
   font-size: clamp(1.125rem, 1.25vw, 1.21rem);
   line-height: 1.46;
 }
-.introduction p, .entry-copy p { margin: 0; }
+.introduction p, .entry-copy p { margin: 0; white-space: pre-line; }
 .introduction p + p, .entry-copy p + p { margin-top: .8em; }
 .introduction a, .entry-copy a {
   text-underline-offset: .14em;
@@ -200,7 +216,7 @@ h1 {
   display: grid;
   place-items: center;
   aspect-ratio: 3 / 2;
-  background: #eae1c9;
+  background: var(--photo-mat);
   font-size: 1.125rem;
   font-style: italic;
 }
@@ -229,10 +245,8 @@ h1 {
 /* Keep exactly one figure in the article per month. On wide screens each one
    occupies the same fixed column, regardless of its section's text length. */
 @media (min-width: 56rem) and (orientation: landscape) {
-  .title-block {
-    padding-top: clamp(1.5rem, calc(60svh - var(--reading-top) - 21rem), 13rem);
-  }
   .has-timeline .month { max-width: none; }
+  .month.is-last { min-height: 0; }
   .has-timeline .entry {
     display: grid;
     grid-template-columns: clamp(7.5rem, 12vw, 12rem) minmax(0, 1fr);
@@ -241,6 +255,10 @@ h1 {
     margin-inline-end: calc(var(--photo-width) + clamp(2rem, 4.4vw, 5rem));
   }
   .has-timeline .entry-copy { max-width: 66ch; }
+  .has-timeline .month:not(:has(.month-photo)) .entry {
+    max-width: 57rem;
+    margin-inline: auto;
+  }
   .has-timeline .month-photo {
     position: fixed;
     inset-block-start: var(--reading-top);
@@ -261,6 +279,50 @@ h1 {
   }
   .has-timeline .from-opening.is-current > .month-photo {
     transition-delay: var(--drop);
+  }
+}
+
+.archive-photo figcaption {
+  margin-top: .45rem;
+  font-size: .975rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.archive-credit {
+  display: block;
+  width: fit-content;
+  margin-top: .15rem;
+  font: .8125rem/1.4 Arial, sans-serif;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15em;
+}
+.opening-photo {
+  padding-top: clamp(1.25rem, 3.8svh, 3rem);
+}
+.closing-photo {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0 var(--page-edge) clamp(2rem, 6svh, 4rem);
+  background: var(--paper);
+  scroll-margin-top: var(--reading-top);
+}
+.closing-photo img, .closing-photo figcaption {
+  width: min(100%, 62rem);
+  margin-inline: auto;
+}
+.closing-photo:focus { outline: none; }
+@media (min-width: 56rem) and (orientation: landscape) {
+  /* The final frame covers the pinned monthly photo as the reader leaves the
+     last entry. Allow enough scroll to land on even a short final month. */
+  .closing-photo {
+    display: grid;
+    align-content: center;
+    min-height: calc(100dvh - var(--reading-top));
+    padding-block: 1rem 2rem;
+  }
+  .closing-photo img, .closing-photo figcaption {
+    width: min(100%, 62rem, max(16rem, calc((100svh - var(--reading-top) - 7rem) * 1.49)));
   }
 }
 

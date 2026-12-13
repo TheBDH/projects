@@ -1,0 +1,25 @@
+{
+  "name": "bdh-dec13-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node preview.mjs && sanity dev",
+    "draft": "sanity exec draft.mjs --with-user-token",
+    "build": "node preview.mjs && sanity build",
+    "deploy": "node preview.mjs && sanity deploy --schema-required",
+    "check": "tsc --noEmit && sanity schema validate"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.0.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}

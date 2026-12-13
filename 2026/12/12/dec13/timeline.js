@@ -1,17 +1,11 @@
-(() => {
+function initTimeline() {
   const timeline = document.querySelector(".timeline");
   const nav = document.querySelector(".month-nav");
   const scroller = nav.querySelector(".month-scroll");
   const track = nav.querySelector(".month-track");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const isSample = document.documentElement.hasAttribute("data-sample");
+  const originalDesign = document.documentElement.dataset.sample === "original";
   const months = [];
-
-  if (isSample) {
-    for (const template of document.querySelectorAll("template[data-sample-only]")) {
-      template.replaceWith(template.content);
-    }
-  }
 
   for (const section of timeline.querySelectorAll(".month")) {
     const date = section.querySelector(".entry time");
@@ -29,13 +23,15 @@
     link.textContent = shortName;
     if (shortName === "Dec") {
       const year = date.dateTime.slice(0, 4);
-      link.textContent = isSample ? "Dec. " + year : "Dec ’" + year.slice(-2);
+      link.textContent = originalDesign ? "Dec ’" + year.slice(-2) : "Dec. " + year;
     }
     track.append(link);
     months.push({ section, link });
   }
 
   if (!months.length) return;
+  const listeners = new AbortController();
+  const { signal } = listeners;
   months[months.length - 1].section.classList.add("is-last");
   track.style.setProperty("--month-count", months.length);
   document.documentElement.classList.add("has-timeline");
@@ -52,7 +48,7 @@
     });
     if (ratios.length) timeline.style.setProperty("--photo-ratio", Math.min(...ratios));
   }
-  for (const photo of photos) photo.addEventListener("load", fitPhotoColumn, { once: true });
+  for (const photo of photos) photo.addEventListener("load", fitPhotoColumn, { once: true, signal });
   fitPhotoColumn();
 
   let current = -1;
@@ -100,10 +96,10 @@
     centerMonth(next.link);
   }
 
-  // On desktop a section starts at its first date; in portrait it starts at
-  // its photograph. The header's bottom is the reading position in both layouts.
   function updateSelection() {
-    const readingTop = nav.getBoundingClientRect().bottom + 1;
+    // Before the bar pins, its bottom travels with the first section. Compare
+    // against its pinned height, allowing a pixel for fragment jump rounding.
+    const readingTop = nav.getBoundingClientRect().height + 1;
     let index = months.length - 1;
     while (index >= 0 && months[index].section.getBoundingClientRect().top > readingTop) index--;
     selectMonth(index);
@@ -122,9 +118,9 @@
   // keyboard navigation and opening a month in a new tab.
   track.addEventListener("click", event => {
     if (event.target === months[current]?.link) centerMonth(event.target);
-  });
-  window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("pageshow", scheduleUpdate);
+  }, { signal });
+  window.addEventListener("scroll", scheduleUpdate, { passive: true, signal });
+  window.addEventListener("pageshow", scheduleUpdate, { signal });
   const layoutObserver = new ResizeObserver(scheduleUpdate);
   layoutObserver.observe(document.body);
   layoutObserver.observe(nav);
@@ -136,6 +132,18 @@
       if (current >= 0) centerMonth(months[current].link, false);
     }
     scheduleUpdate();
-  });
+  }, { signal });
   updateSelection();
-})();
+
+  // A new publication or Studio revision can change the set of months.
+  return () => {
+    listeners.abort();
+    layoutObserver.disconnect();
+    cancelAnimationFrame(frame);
+    track.replaceChildren();
+    track.classList.remove("is-live");
+    timeline.style.removeProperty("--photo-ratio");
+    nav.hidden = true;
+    document.documentElement.classList.remove("has-timeline");
+  };
+}
