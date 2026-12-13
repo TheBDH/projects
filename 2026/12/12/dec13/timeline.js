@@ -52,8 +52,12 @@ function initTimeline() {
   fitPhotoColumn();
 
   let current = -1;
+  function monthCenter(link) {
+    return link.offsetLeft + link.offsetWidth / 2;
+  }
+
   function centerMonth(link, animate = true) {
-    const left = link.offsetLeft + (link.offsetWidth - scroller.clientWidth) / 2;
+    const left = monthCenter(link) - scroller.clientWidth / 2;
     scroller.scrollTo({ left, behavior: animate && !reducedMotion.matches ? "smooth" : "instant" });
   }
 
@@ -86,8 +90,7 @@ function initTimeline() {
     }
 
     if (!previous) {
-      const origin = 100 * index / Math.max(1, months.length - 1);
-      track.style.setProperty("--rule-origin", origin + "%");
+      track.style.setProperty("--rule-origin", monthCenter(next.link) + "px");
       next.link.classList.add("from-opening");
       next.section.classList.add("from-opening");
     }

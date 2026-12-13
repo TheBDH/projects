@@ -78,8 +78,6 @@ a:focus-visible {
   pointer-events: none;
 }
 .month-scroll {
-  max-width: 104rem;
-  margin-inline: auto;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -90,12 +88,14 @@ a:focus-visible {
   display: grid;
   grid-template-columns: repeat(var(--month-count), minmax(0, 1fr));
   min-width: calc(var(--month-count) * 6rem);
+  /* Limit the span of the labels while letting the rule reach both edges. */
+  padding-inline: max(0px, (100% - 104rem) / 2);
   height: calc(var(--label-height) + var(--stem-height));
 }
 .month-track::before {
   content: "";
   position: absolute;
-  inset-inline: calc(50% / var(--month-count));
+  inset-inline: 0;
   bottom: 0;
   height: var(--stroke);
   background: var(--rule-color);
@@ -232,11 +232,12 @@ h1 {
   font-size: 1rem;
   line-height: 1.35;
 }
-.credit:not(:empty) {
+.credit:not(:empty), .archive-credit {
   display: block;
-  margin-top: .25rem;
-  font: .8125rem/1.4 Arial, sans-serif;
+  font-size: .8125rem;
+  line-height: 1.4;
 }
+.credit:not(:empty) { margin-top: .25rem; }
 .entry-date {
   position: sticky;
   top: var(--reading-top);
@@ -296,10 +297,8 @@ h1 {
   text-align: left;
 }
 .archive-credit {
-  display: block;
   width: fit-content;
   margin-top: .15rem;
-  font: .8125rem/1.4 Arial, sans-serif;
   text-decoration-thickness: 1px;
   text-underline-offset: .15em;
 }
