@@ -17,7 +17,7 @@ The article is the single `dec13` document in the `production` dataset of projec
 
 The article and Studio deploy separately. For the first launch, include the article HTML, CSS, JS and assets in the Herald site release. Once that version is online, editors can update the story through **Publish** without a new Git deployment. If the article is unpublished, the hosted page displays an unavailable message.
 
-The browser tab follows the published headline. Messages reads the static link preview from `../index.html`. If the headline or opening photo changes, update the HTML title and Open Graph tags there and deploy the site again to refresh link previews.
+The browser tab follows the published headline. Messages reads static link previews. If the headline or opening photo changes, update the HTML title and Open Graph tags in both the [article](../index.html) and the [old address's redirect](../../../12/dec13/index.html), then redeploy the site.
 
 Run these commands from this directory using Node 24.15 or newer.
 
