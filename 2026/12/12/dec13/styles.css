@@ -11,7 +11,7 @@
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --page-edge: max(clamp(1.25rem, 4vw, 4.5rem), calc((100% - 94rem) / 2));
   --label-height: clamp(2.8rem, 6svh, 3.75rem);
-  --stem-height: clamp(.85rem, 2.8svh, 1.9rem);
+  --stem-height: clamp(.7rem, 2.4svh, 1.6rem);
   --reading-gap: clamp(.65rem, 2.4svh, 1.75rem);
   --reading-top: 0px;
   --entry-gap: clamp(2.75rem, 4.8vw, 5rem);
