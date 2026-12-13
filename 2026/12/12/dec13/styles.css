@@ -10,13 +10,14 @@
   --serif: "freight-text-pro", Georgia, "Times New Roman", serif;
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --page-edge: max(clamp(1.25rem, 4vw, 4.5rem), calc((100% - 94rem) / 2));
-  /* Keep the line proportional to the smaller labels in tall, narrow windows. */
-  --label-height: clamp(2.8rem, min(6svh, 4vw), 3.75rem);
-  --stem-height: clamp(.7rem, min(2.4svh, 1.6vw), 1.6rem);
-  --reading-gap: clamp(.65rem, 2.4svh, 1.75rem);
-  --reading-top: 0px;
-  --entry-gap: clamp(2.75rem, 4.8vw, 5rem);
   --stroke: 2px;
+  --month-size: clamp(1.0625rem, 1.6vw, 1.45rem);
+  --label-height: clamp(2.8rem, min(6svh, 4vw), 3.75rem);
+  --reading-gap: clamp(1.25rem, min(3svh, 2vw), 1.625rem);
+  /* The centered label already supplies part of the gap above the rule. */
+  --stem-height: calc(var(--reading-gap) + var(--stroke) - (var(--label-height) - var(--month-size)) / 2);
+  --reading-top: 0px;
+  --entry-gap: clamp(3.25rem, 4.8vw + .5rem, 5.5rem);
   --drop: 220ms;
   --draw: 420ms;
   --retract: 160ms;
@@ -110,7 +111,7 @@ a:focus-visible {
   display: grid;
   place-items: center;
   padding: 0 .25rem var(--stem-height);
-  font-size: clamp(1.0625rem, 1.6vw, 1.45rem);
+  font-size: var(--month-size);
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -130,7 +131,7 @@ a:focus-visible {
   left: calc(50% - var(--stroke) / 2);
   bottom: 0;
   width: var(--stroke);
-  height: calc(var(--stem-height) + (var(--label-height) - 1em) / 2 - .4em);
+  height: calc(var(--reading-gap) + var(--stroke) - .4em);
   background: var(--stem-color, var(--rule-color));
   transform: scaleY(0);
   transform-origin: center bottom;
