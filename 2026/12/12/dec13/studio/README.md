@@ -5,7 +5,7 @@
 ## Editorial workflow
 
 1. A project administrator opens [project settings](https://www.sanity.io/manage/project/c5wne0qs), chooses **Members** and invites each person by email. Use **Contributor** for drafting or **Editor** for publishing while those [roles](https://www.sanity.io/docs/user-guides/roles) are available. Each person accepts their invitation and signs in with the same account each time.
-2. In **Opening**, edit the headline, byline, search description, introduction and first photo. The photo runs immediately after the introduction.
+2. In **Opening**, edit the headline, byline, optional design credit, search description, introduction and first photo. The design credit appears directly below the byline. The photo runs immediately after the introduction.
 3. In **Timeline**, select a month to edit its lead photo or open its dated entries. Add paragraphs and links in the body field. Use one entry per date. The page sorts dates and months chronologically and omits empty months.
 4. Upload each image at its original proportions. Fill in the caption, credit and alt text. The credit link is optional. **Closing** holds the last photograph.
 5. Open **Preview** and check both **Full width** and **Phone**. Missing monthly photos show reminders in Studio and leave no placeholder on the public page.

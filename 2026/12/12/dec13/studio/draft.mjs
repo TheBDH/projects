@@ -8,7 +8,7 @@ const client = getCliClient({apiVersion: '2025-02-19'}).withConfig({
   useCdn: false,
 })
 const article = await client.fetch(`*[_id == "dec13" && _type == "timelineArticle"][0]{
-  headline, byline, description, intro, openingPhoto, closingPhoto,
+  headline, byline, designCredit, description, intro, openingPhoto, closingPhoto,
   months[]{month, photo, entries[]{date, body}}
 }`)
 if (!article) throw new Error('No draft or published article found. Check your Sanity account.')

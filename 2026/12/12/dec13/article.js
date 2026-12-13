@@ -134,6 +134,7 @@ function renderArticle(article, preview = false) {
   document.querySelector('meta[name="description"]').content = article.description || "";
   document.getElementById("headline").textContent = headline;
   document.querySelector(".byline").textContent = article.byline || "";
+  document.querySelector(".design-credit").textContent = article.designCredit?.trim() || "";
   document.querySelector(".introduction").replaceChildren(paragraphs(article.intro));
   document.querySelectorAll(".archive-photo").forEach(figure => figure.remove());
   const firstPhoto = photograph(article.openingPhoto, "opening");

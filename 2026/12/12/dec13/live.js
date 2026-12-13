@@ -15,7 +15,7 @@
   const query = new URL("https://" + projectId + ".apicdn.sanity.io" + api + "query/" + dataset);
   query.searchParams.set("perspective", "published");
   query.searchParams.set("query", `*[_id == "dec13" && _type == "timelineArticle"][0]{
-    _rev, headline, byline, description, intro, openingPhoto, closingPhoto,
+    _rev, headline, byline, designCredit, description, intro, openingPhoto, closingPhoto,
     months[]{month, photo, entries[]{date, body}}
   }`);
 

@@ -128,6 +128,8 @@ const article = defineType({
       validation: rule => rule.required()}),
     defineField({name: 'byline', title: 'Byline', type: 'string', group: 'opening',
       description: 'Include “By” before the names.', validation: rule => rule.required()}),
+    defineField({name: 'designCredit', title: 'Design credit', type: 'string', group: 'opening',
+      description: 'This line appears below the byline. Leave blank to hide it.'}),
     defineField({name: 'description', title: 'Search description', type: 'text', rows: 2, group: 'opening',
       validation: rule => rule.required()}),
     defineField({name: 'intro', title: 'Introductory paragraphs', type: 'prose', group: 'opening'}),

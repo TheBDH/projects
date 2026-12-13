@@ -14,7 +14,7 @@
   --stem-height: clamp(.85rem, 2.8svh, 1.9rem);
   --reading-gap: clamp(.65rem, 2.4svh, 1.75rem);
   --reading-top: 0px;
-  --entry-gap: clamp(1.75rem, 3.2vw, 3.25rem);
+  --entry-gap: clamp(2.75rem, 4.8vw, 5rem);
   --stroke: 2px;
   --drop: 220ms;
   --draw: 420ms;
@@ -172,13 +172,18 @@ h1 {
   text-wrap: balance;
   scroll-margin-top: var(--reading-gap);
 }
-.byline {
+.byline, .design-credit {
   margin: clamp(.9rem, 2.2svh, 1.55rem) auto 0;
   font-size: clamp(1rem, 1.24vw, 1.125rem);
   line-height: 1.35;
   font-style: italic;
   text-wrap: balance;
 }
+.design-credit {
+  margin-top: .2rem;
+  font-size: clamp(.9375rem, 1.1vw, 1rem);
+}
+.design-credit:empty { display: none; }
 .introduction, .entry-copy {
   font-size: clamp(1.125rem, 1.38vw, 1.3125rem);
   line-height: 1.48;
