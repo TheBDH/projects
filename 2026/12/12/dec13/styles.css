@@ -186,7 +186,7 @@ h1 {
 }
 .design-credit:empty { display: none; }
 .introduction, .entry-copy {
-  font-size: clamp(1.125rem, 1.38vw, 1.3125rem);
+  font-size: clamp(1rem, 1.25vw, 1.1875rem);
   line-height: 1.48;
   overflow-wrap: break-word;
 }
@@ -195,7 +195,7 @@ h1 {
   margin: 0 auto;
 }
 .introduction {
-  font-size: clamp(1.125rem, 1.25vw, 1.21rem);
+  font-size: clamp(1rem, 1.125vw, 1.0625rem);
   line-height: 1.46;
 }
 .introduction p, .entry-copy p { margin: 0; white-space: pre-line; }
