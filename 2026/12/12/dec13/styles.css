@@ -156,14 +156,9 @@ a:focus-visible {
   text-align: center;
 }
 .herald-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: clamp(12rem, 20vw, 17.5rem);
-  aspect-ratio: 2000 / 353;
   margin: 0 auto clamp(1rem, 2.5svh, 1.75rem);
-  font: 500 clamp(1rem, 1.6vw, 1.45rem)/1.1 var(--display);
-  text-decoration: none;
 }
 .herald-logo img, .month-photo img, .archive-photo img {
   display: block;
@@ -230,11 +225,11 @@ h1 {
   font-size: 1.125rem;
   font-style: italic;
 }
-.month-photo figcaption {
-  margin-top: .55rem;
+.month-photo figcaption, .archive-photo figcaption {
   font-size: 1rem;
   line-height: 1.35;
 }
+.month-photo figcaption { margin-top: .55rem; }
 .credit:not(:empty), .archive-credit {
   display: block;
   font-size: .8125rem;
@@ -295,8 +290,6 @@ h1 {
 
 .archive-photo figcaption {
   margin-top: .45rem;
-  font-size: .975rem;
-  line-height: 1.35;
   text-align: left;
 }
 .archive-credit {

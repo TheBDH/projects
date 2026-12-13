@@ -1,6 +1,5 @@
 (() => {
   const status = document.getElementById("status");
-  status.textContent = "Loading the timeline…";
 
   // The local draft is deliberately gitignored. Never request it over HTTP.
   if (location.protocol === "file:") {
