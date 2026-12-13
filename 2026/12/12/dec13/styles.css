@@ -6,7 +6,6 @@
   --month-active: #fff;
   --rule-color: #c78998;
   --photo-mat: #4b4142;
-  --masthead-filter: brightness(0) invert(1);
   --serif: "freight-text-pro", Georgia, "Times New Roman", serif;
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --page-edge: max(clamp(1.25rem, 4vw, 4.5rem), calc((100% - 94rem) / 2));
@@ -156,13 +155,17 @@ a:focus-visible {
   padding-block: clamp(1.5rem, 3.8svh, 3rem) clamp(1.5rem, 3svh, 2.75rem);
   text-align: center;
 }
-.masthead {
-  display: block;
+.herald-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: clamp(12rem, 20vw, 17.5rem);
+  aspect-ratio: 2000 / 353;
   margin: 0 auto clamp(1rem, 2.5svh, 1.75rem);
+  font: 500 clamp(1rem, 1.6vw, 1.45rem)/1.1 var(--display);
+  text-decoration: none;
 }
-.masthead img { filter: var(--masthead-filter); }
-.masthead img, .month-photo img, .archive-photo img {
+.herald-logo img, .month-photo img, .archive-photo img {
   display: block;
   width: 100%;
   height: auto;

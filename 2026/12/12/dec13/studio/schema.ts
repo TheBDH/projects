@@ -131,7 +131,7 @@ const article = defineType({
     defineField({name: 'designCredit', title: 'Design credit', type: 'string', group: 'opening',
       description: 'This line appears below the byline. Leave blank to hide it.'}),
     defineField({name: 'description', title: 'Search description', type: 'text', rows: 2, group: 'opening',
-      validation: rule => rule.required()}),
+      description: 'Optional. Leave blank to omit the meta description. Search engines may still show a snippet from the article.'}),
     defineField({name: 'intro', title: 'Introductory paragraphs', type: 'prose', group: 'opening'}),
     defineField({name: 'openingPhoto', title: 'Photo after the introduction', type: 'photograph', group: 'opening',
       validation: rule => rule.required().assetRequired()}),

@@ -122,16 +122,28 @@ function readingPosition() {
   }
 }
 
+function updateSearchDescription(description) {
+  const current = document.head.querySelector('meta[name="description"]');
+  if (!description) {
+    current?.remove();
+    return;
+  }
+  const meta = current || document.createElement("meta");
+  meta.name = "description";
+  meta.content = description;
+  if (!current) document.head.append(meta);
+}
+
 function renderArticle(article, preview = false) {
   const position = readingPosition();
   const firstRender = !stopTimeline;
   const opening = document.querySelector(".opening");
   const timeline = document.querySelector(".timeline");
   const status = document.getElementById("status");
-  const headline = article.headline || "Dec. 13 timeline";
+  const headline = article.headline || document.querySelector('meta[property="og:title"]').content;
   const sample = document.documentElement.dataset.sample;
-  document.title = (sample ? sampleNames[sample] + " sample | " : "") + headline + " | The Brown Daily Herald";
-  document.querySelector('meta[name="description"]').content = article.description || "";
+  document.title = sample ? sampleNames[sample] + " sample | " + headline : headline;
+  updateSearchDescription(article.description?.trim());
   document.getElementById("headline").textContent = headline;
   document.querySelector(".byline").textContent = article.byline || "";
   document.querySelector(".design-credit").textContent = article.designCredit?.trim() || "";

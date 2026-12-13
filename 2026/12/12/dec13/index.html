@@ -3,8 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A timeline by The Brown Daily Herald.">
-  <title>Dec. 13 timeline | The Brown Daily Herald</title>
+  <title>One year since the Dec.&nbsp;13 shooting at Brown</title>
+  <!-- Messages reads these tags before the article loads from Sanity. -->
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://projects.browndailyherald.com/2026/12/12/dec13/">
+  <meta property="og:site_name" content="The Brown Daily Herald">
+  <meta property="og:title" content="One year since the Dec.&nbsp;13 shooting at Brown">
+  <meta property="og:image" content="https://cdn.sanity.io/images/c5wne0qs/production/a599653a9ffbf4c41ce90864194d907e6d4b790a-2048x1366.jpg?w=1200">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="Flowers and a framed image of Ella Cook '28 and Mukhammad Aziz Umurzokov ’29 outside of Barus and Holley.">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
     const samplePalette = new URLSearchParams(location.search).get("sample");
     const sampleNames = { original: "Original", navy: "Navy", "cool-brown": "Dark cool brown", "cool-beige": "Light cool beige" };
@@ -13,12 +23,12 @@
       document.title = sampleNames[samplePalette] + " sample | " + document.title;
     }
   </script>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="samples.css">
+  <link rel="stylesheet" href="styles.css?v=394596ae0777">
+  <link rel="stylesheet" href="samples.css?v=4e55d5c8ba0d">
   <link rel="stylesheet" href="https://use.typekit.net/tgd3gjm.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap">
   <script defer src="timeline.js"></script>
-  <script defer src="article.js"></script>
+  <script defer src="article.js?v=3c6d67416843"></script>
   <script defer src="live.js"></script>
 </head>
 <body>
@@ -27,8 +37,9 @@
     <article aria-labelledby="headline">
       <header class="opening">
         <div class="title-block">
-          <a class="masthead" href="https://www.browndailyherald.com/">
-            <img src="assets/herald-masthead.png" width="2000" height="353" alt="The Brown Daily Herald">
+          <a class="herald-logo" href="https://www.browndailyherald.com/">
+            <img src="assets/herald-wordmark.png" width="2000" height="353" alt="The Brown Daily Herald"
+                 fetchpriority="high" onerror="this.replaceWith(this.alt)">
           </a>
           <h1 id="headline" tabindex="-1"></h1>
           <p class="byline"></p>

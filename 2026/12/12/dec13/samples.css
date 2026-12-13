@@ -16,7 +16,6 @@
   --paper: #e9e6df;
   --ink: #111;
   --photo-mat: #d8d4cd;
-  --masthead-filter: none;
 }
 [data-sample="original"] {
   color-scheme: light;
@@ -27,7 +26,9 @@
   --rule-color: #997955;
   --stem-color: #50351f;
   --photo-mat: #eae1c9;
-  --masthead-filter: none;
+}
+[data-sample="original"] .herald-logo img, [data-sample="cool-beige"] .herald-logo img {
+  filter: brightness(0);
 }
 [data-sample="original"] .archive-photo { display: none; }
 [data-sample="original"] .month-track { min-width: calc(var(--month-count) * 4.85rem); }
