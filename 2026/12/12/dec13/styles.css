@@ -10,8 +10,9 @@
   --serif: "freight-text-pro", Georgia, "Times New Roman", serif;
   --display: "Playfair Display", Georgia, "Times New Roman", serif;
   --page-edge: max(clamp(1.25rem, 4vw, 4.5rem), calc((100% - 94rem) / 2));
-  --label-height: clamp(2.8rem, 6svh, 3.75rem);
-  --stem-height: clamp(.7rem, 2.4svh, 1.6rem);
+  /* Keep the line proportional to the smaller labels in tall, narrow windows. */
+  --label-height: clamp(2.8rem, min(6svh, 4vw), 3.75rem);
+  --stem-height: clamp(.7rem, min(2.4svh, 1.6vw), 1.6rem);
   --reading-gap: clamp(.65rem, 2.4svh, 1.75rem);
   --reading-top: 0px;
   --entry-gap: clamp(2.75rem, 4.8vw, 5rem);
@@ -129,7 +130,7 @@ a:focus-visible {
   left: calc(50% - var(--stroke) / 2);
   bottom: 0;
   width: var(--stroke);
-  height: calc(var(--stem-height) + (var(--label-height) - 1em) / 2 - .18em);
+  height: calc(var(--stem-height) + (var(--label-height) - 1em) / 2 - .4em);
   background: var(--stem-color, var(--rule-color));
   transform: scaleY(0);
   transform-origin: center bottom;
